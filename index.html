@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Ferme Connectée</title>
+<meta name="claude:search" content="Site de suivi en direct d'une mini ferme hydroponique connectée : température de l'eau et de l'air, humidité et lumière, mesurées par un ESP32 toutes les 5 minutes. On y voit les valeurs actuelles, des courbes sur 24 heures, 7 jours ou 30 jours, et la présentation du projet. Style tableau de bord vert et clair, avec une illustration de l'aquarium.">
+<meta name="description" content="Une mini ferme hydroponique connectée : les mesures en direct, les courbes et l'histoire du projet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F2F4EC,#121813);--card:light-dark(#FFFFFF,#1A221C);--line:light-dark(#DCE3D3,#2C3A2F);--soft:light-dark(#E6EBDF,#243026);--ink:light-dark(#1C2A21,#E6EDE3);--mute:light-dark(#56645A,#A3B1A6);--green:light-dark(#2E6B3E,#7CC48E);--greenbg:light-dark(#E3EEDC,#203626);--water:light-dark(#23628A,#7DB8DE);--sun:light-dark(#8A4F05,#E7B05A);--warn:light-dark(#9A4A06,#F0A35E);--warnbg:light-dark(#FFF4E0,#3A2A14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Bricolage Grotesque',Inter,sans-serif;font-weight:700;line-height:1.1;margin:0}
+a{color:var(--green)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.num{font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:500}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px}
+.links{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px}
+.links a{color:var(--mute);text-decoration:none;padding:6px 0}
+.links a:hover{color:var(--ink)}
+</style>
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="#">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--green)" aria-hidden="true"><path d="M12 21V11"/><path d="M12 11C12 6 8 4 4 4c0 5 3 7 8 7Z"/><path d="M12 13c0-4 3-6 8-6 0 4-3 6-8 6Z"/></svg>
+        Mini Ferme Connectée
+      </a>
+      <div class="links">
+        <a href="#direct">En direct</a>
+        <a href="#courbes">Courbes</a>
+        <a href="#projet">Le projet</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;padding-block:36px 28px}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.05;text-wrap:balance}
+.hero p{margin:14px 0 18px;font-size:18px;color:var(--mute);max-width:34em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:#9AA59C}
+.demo{margin-top:14px;padding:8px 12px;border-radius:8px;background:var(--warnbg);color:var(--warn);font-size:13px;display:none}
+.illu{width:100%;height:auto;display:block}
+.illu text{font:500 13px Inter,sans-serif;fill:var(--ink)}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section class="wrap hero">
+  <div>
+    <h1>Du basilic dans un ancien aquarium, qui donne ses nouvelles en direct</h1>
+    <p>Une mini ferme hydroponique pilotée par un ESP32. Ses capteurs mesurent l'eau, l'air et la lumière toutes les 5 minutes, et tout arrive ici.</p>
+    <div class="chips">
+      <span class="pill" id="etat"><span class="dot" id="etatDot"></span><span id="etatTxt">Connexion…</span></span>
+      <span class="pill">Une mesure toutes les 5 min</span>
+      <span class="pill">Semis : bientôt</span>
+    </div>
+    <div class="demo" id="demo">Aperçu : données d'exemple. Les vraies mesures s'affichent sur le site en ligne.</div>
+  </div>
+  <svg class="illu" viewBox="0 0 520 400" role="img" aria-label="Illustration de la ferme : un aquarium avec quatre plants de basilic, une lampe au-dessus et les capteurs">
+    <defs>
+      <linearGradient id="eauG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DB8DE" stop-opacity=".55"/><stop offset="1" stop-color="#23628A" stop-opacity=".75"/></linearGradient>
+      <linearGradient id="lumG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D98A" stop-opacity=".55"/><stop offset="1" stop-color="#F6D98A" stop-opacity="0"/></linearGradient>
+    </defs>
+    <!-- lampe -->
+    <rect x="110" y="20" width="300" height="16" rx="8" fill="#3B4A40"/>
+    <line x1="130" y1="36" x2="130" y2="44" stroke="#3B4A40" stroke-width="3"/><line x1="390" y1="36" x2="390" y2="44" stroke="#3B4A40" stroke-width="3"/>
+    <polygon points="120,36 400,36 460,200 60,200" fill="url(#lumG)"/>
+    <text x="420" y="32">Lampe LED</text>
+    <!-- plants -->
+    <g id="plants"></g>
+    <!-- couvercle -->
+    <rect x="70" y="196" width="380" height="14" rx="4" fill="#2E6B3E"/>
+    <!-- aquarium -->
+    <rect x="80" y="210" width="360" height="160" rx="6" fill="url(#eauG)" stroke="#6E8A75" stroke-width="3"/>
+    <rect x="80" y="210" width="360" height="12" fill="#ffffff" fill-opacity=".25"/>
+    <g id="racines" stroke="#E8DDB5" stroke-width="2" fill="none" stroke-linecap="round"></g>
+    <g id="bulles" fill="#ffffff" fill-opacity=".7"></g>
+    <!-- sonde eau -->
+    <line x1="420" y1="180" x2="420" y2="330" stroke="#1C2A21" stroke-width="3"/>
+    <rect x="415" y="318" width="10" height="26" rx="4" fill="#B8C0C4" stroke="#1C2A21"/>
+    <text x="300" y="394">Sonde eau DS18B20</text>
+    <!-- boîtier ESP32 -->
+    <rect x="452" y="230" width="58" height="80" rx="8" fill="#1C2A21"/>
+    <rect x="462" y="244" width="38" height="24" rx="3" fill="#2E6B3E"/>
+    <circle cx="481" cy="290" r="5" fill="#7CC48E"/>
+    <text x="456" y="328">ESP32</text>
+    <!-- capteurs air et lumière -->
+    <rect x="16" y="120" width="34" height="46" rx="5" fill="#F2F4EC" stroke="#1C2A21" stroke-width="2"/>
+    <g stroke="#1C2A21" stroke-width="1.5"><line x1="22" y1="130" x2="44" y2="130"/><line x1="22" y1="138" x2="44" y2="138"/><line x1="22" y1="146" x2="44" y2="146"/><line x1="22" y1="154" x2="44" y2="154"/></g>
+    <text x="8" y="186">Air DHT22</text>
+    <rect x="222" y="58" width="76" height="20" rx="4" fill="#23628A"/><circle cx="260" cy="68" r="5" fill="#F2F4EC"/>
+    <text x="306" y="73">Lumière BH1750</text>
+  </svg>
+</section>
+
+<style>
+.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;padding-bottom:28px}
+.live .card{padding:18px;display:flex;flex-direction:column;gap:4px}
+.lab{font-size:14px;color:var(--mute);font-weight:600}
+.val{font-family:'Bricolage Grotesque',sans-serif;font-size:40px;font-weight:700;line-height:1.1}
+.zone{font-size:14px;font-weight:500;color:var(--mute)}
+.zone.ok{color:var(--green)}.zone.ko{color:var(--warn)}
+.maj{font-size:13px;color:var(--mute);padding-bottom:6px}
+</style>
+<section class="wrap" id="direct" aria-label="Mesures actuelles">
+  <h2 style="font-size:28px;margin-bottom:6px">En direct</h2>
+  <p class="maj" id="maj">Chargement des mesures…</p>
+  <div class="live" id="live"></div>
+</section>
+
+<style>
+.chartbox{padding:20px;display:flex;flex-direction:column;gap:14px;margin-bottom:28px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.seg{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:999px}
+.seg button{border:0;min-height:40px;padding:0 16px;border-radius:999px;background:transparent;color:var(--mute);font-weight:500;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.mets{display:flex;flex-wrap:wrap;gap:8px}
+.mets button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:14px;font-weight:500}
+.mets button[aria-pressed=true]{border-color:var(--green);background:var(--greenbg);color:var(--ink);font-weight:600}
+.plot{position:relative}
+#chart{width:100%;height:300px;display:block;touch-action:pan-y}
+#chart text{font:12px Inter,sans-serif;fill:var(--mute)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:13px;white-space:nowrap;display:none;transform:translate(-50%,-110%)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stats div{background:var(--bg);border-radius:10px;padding:10px 14px}
+.stats b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:24px}
+.stats span{font-size:13px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:0}
+</style>
+<section class="wrap" id="courbes">
+  <div class="card chartbox">
+    <div class="bar">
+      <h2 style="font-size:28px">Évolution</h2>
+      <div class="seg" role="group" aria-label="Période" id="ranges"></div>
+    </div>
+    <div class="mets" role="group" aria-label="Mesure affichée" id="mets"></div>
+    <div class="plot">
+      <svg id="chart" role="img" aria-label="Courbe des mesures"></svg>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <p class="note">La bande verte montre la zone idéale pour le basilic. Heures de Paris.</p>
+  </div>
+</section>
+
+<style>
+.proj{padding-block:20px 40px;display:flex;flex-direction:column;gap:22px}
+.proj h2{font-size:32px}
+.lead{font-size:18px;color:var(--mute);max-width:46em;margin:0}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.trio .card{padding:22px}
+.trio h3{font-size:21px;margin-bottom:8px}
+.trio p{margin:0;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.flow .card{flex:1 1 220px;padding:18px}
+.flow .mid{background:var(--greenbg)}
+.flow small{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.flow b{display:block;margin:2px 0 4px}
+.flow p{margin:0;font-size:15px;color:var(--mute)}
+.arrow{display:flex;align-items:center;color:var(--green)}
+@media(max-width:700px){.arrow{display:none}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:12px 16px;border-bottom:1px solid var(--line)}
+td{padding:11px 16px;border-bottom:1px solid var(--soft);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.steps li{padding:16px 18px}
+.steps b{display:block}
+.steps span{font-size:14px;color:var(--mute)}
+.fait{border-left:4px solid var(--green)}
+</style>
+<section class="wrap proj" id="projet">
+  <h2>Le projet</h2>
+  <p class="lead">Une mini ferme hydroponique sur un bureau d'étudiant. Les racines baignent dans une eau nourrie et oxygénée, une lampe LED remplace le soleil, et des capteurs surveillent tout. Aujourd'hui du basilic, demain d'autres plantes, et peut-être de l'aquaponie avec des poissons.</p>
+
+  <div class="trio">
+    <div class="card"><h3>Pourquoi</h3><p>L'agriculture urbaine produit près des consommateurs, avec peu d'eau et sans sol. Je voulais comprendre ce système de l'intérieur, à petite échelle.</p></div>
+    <div class="card"><h3>Comment</h3><p>Culture en eau profonde (DWC) : 4 plants dans un ancien aquarium, un bulleur pour l'oxygène, une lampe LED et un ESP32 qui surveille tout.</p></div>
+    <div class="card"><h3>Ce que j'en tire</h3><p>De l'électronique, de la soudure, du code, de l'impression 3D, et des données de culture que j'analyserai avec R.</p></div>
+  </div>
+
+  <h3 style="font-size:24px">Le circuit de l'information</h3>
+  <div class="flow">
+    <div class="card"><small>1 · Mesurer</small><b>Capteurs</b><p>Température de l'eau et de l'air, humidité, lumière, toutes les 30 secondes.</p></div>
+    <div class="arrow" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    <div class="card mid"><small>2 · Décider</small><b>ESP32</b><p>Vérifie que tout reste dans les limites, garde l'heure exacte et envoie une alerte si besoin.</p></div>
+    <div class="arrow" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    <div class="card"><small>3 · Partager</small><b>Ce site et Telegram</b><p>Une mesure enregistrée toutes les 5 minutes pour ce site, les alertes sur mon téléphone.</p></div>
+  </div>
+
+  <h3 style="font-size:24px">Le matériel</h3>
+  <div class="card scroll">
+    <table>
+      <thead><tr><th>Composant</th><th>Rôle</th></tr></thead>
+      <tbody id="materiel"></tbody>
+    </table>
+  </div>
+
+  <h3 style="font-size:24px">Où en est le projet</h3>
+  <ul class="steps" id="etapes"></ul>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);background:var(--card)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:20px;font-size:14px;color:var(--mute)}
+</style>
+<footer>
+  <div class="wrap">
+    <span>Projet de Nathan Mattio, étudiant ingénieur à l'ESA Angers</span>
+    <a href="https://www.linkedin.com/in/nathanmattio/">LinkedIn</a>
+  </div>
+</footer>
+
+<script>
+{
+// ===== Réglages : ton projet Supabase (clé publique = lecture seule) =====
+const SUPABASE_URL = 'https://bgnextglfwmcikaclgfa.supabase.co';
+const SUPABASE_CLE = 'sb_publishable_vKGS67XvbXg80dQ_dl9HJA_m0sXCMcP';
+
+// Les 4 mesures : nom, unité, zone idéale, limites physiques (au-delà = lecture fausse)
+const METS = {
+  eau:      {nom:'Température de l\'eau', court:'Eau', unite:'°C', dec:1, ideal:[18,24], ok:[0,40], coul:'#23628A'},
+  air:      {nom:'Température de l\'air', court:'Air', unite:'°C', dec:1, ideal:[18,26], ok:[-10,50], coul:'#2E6B3E'},
+  humidite: {nom:'Humidité de l\'air', court:'Humidité', unite:'%', dec:0, ideal:[40,80], ok:[0,100], coul:'#5B6F2A'},
+  lux:      {nom:'Lumière reçue', court:'Lumière', unite:'lux', dec:0, ideal:[10000,30000], ok:[0,120000], coul:'#A8650B'}
+};
+const RANGES = [['24h','24 h',1,5],['7j','7 jours',7,30],['30j','30 jours',30,120]]; // id, libellé, jours, minutes par point
+
+const MATERIEL = [
+  ['ESP32 DevKitC','Le cerveau, avec le wifi'],
+  ['DS18B20','Température de l\'eau (sonde étanche)'],
+  ['DHT22','Température et humidité de l\'air'],
+  ['BH1750','Lumière reçue par les plants'],
+  ['DS3231','Horloge, garde l\'heure même sans courant'],
+  ['ESP32-CAM','Photo du jour, et bientôt un timelapse'],
+  ['MOSFET D4184','Commande de la pompe'],
+  ['Mini560','Convertit le 16 V de l\'alimentation en 5 V'],
+  ['Écran tactile 2,8"','Affichage sur place']
+];
+const ETAPES = [
+  [1,'Capteurs soudés et testés','Eau, air, humidité, lumière, horloge'],
+  [1,'Alertes Telegram','Résumé chaque heure, alerte si une valeur sort des limites'],
+  [1,'Mesures en ligne','Enregistrées toutes les 5 minutes, affichées ici'],
+  [0,'Photo du jour','La caméra publiera une photo par jour sur ce site'],
+  [0,'Semis du basilic','Puis le suivi de la croissance'],
+  [0,'Niveau d\'eau et pompe','Remplissage automatique'],
+  [0,'Aquaponie','Ajouter des poissons au système']
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (v, m) => v == null ? '–' : (m.dec ? v.toFixed(m.dec).replace('.', ',') : Math.round(v).toLocaleString('fr-FR'));
+const heure = d => d.toLocaleString('fr-FR', {timeZone:'Europe/Paris', weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+
+$('materiel').innerHTML = MATERIEL.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+$('etapes').innerHTML = ETAPES.map(e => `<li class="card ${e[0] ? 'fait' : ''}"><b>${e[0] ? '✓ ' : ''}${e[1]}</b><span>${e[2]}</span></li>`).join('');
+
+let donnees = [];      // toutes les mesures chargées (30 jours max)
+let demo = false;
+let range = '24h', metric = 'eau';
+
+// Enlève les valeurs impossibles (capteur qui a mal lu)
+function nettoyer(rows) {
+  return rows.map(r => {
+    const o = {t: new Date(r.created_at)};
+    for (const k in METS) {
+      const v = r[k], [a, b] = METS[k].ok;
+      o[k] = (typeof v === 'number' && v >= a && v <= b) ? v : null;
+    }
+    return o;
+  });
+}
+
+// Lit la base Supabase par paquets de 1000 lignes
+async function charger(jours) {
+  const depuis = new Date(Date.now() - jours * 864e5).toISOString();
+  let tout = [], offset = 0;
+  while (true) {
+    const url = `${SUPABASE_URL}/rest/v1/mesures?select=created_at,eau,air,humidite,lux&created_at=gte.${depuis}&order=created_at.asc&limit=1000&offset=${offset}`;
+    const r = await fetch(url, {headers: {apikey: SUPABASE_CLE, Authorization: 'Bearer ' + SUPABASE_CLE}});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const lot = await r.json();
+    tout = tout.concat(lot);
+    if (lot.length < 1000) break;
+    offset += 1000;
+  }
+  return nettoyer(tout);
+}
+
+// Données d'exemple, seulement si la base est injoignable (aperçu)
+function exemple() {
+  const rows = [], now = Date.now();
+  for (let i = 30 * 288; i >= 0; i--) {
+    const t = new Date(now - i * 3e5), h = t.getHours() + t.getMinutes() / 60;
+    const jour = h >= 7 && h < 23, s = Math.sin((h - 9) / 24 * 2 * Math.PI);
+    rows.push({t, eau: 20.5 + 1.1 * s + 0.1 * Math.sin(i / 9), air: 22 + 2 * s + 0.3 * Math.sin(i / 7),
+      humidite: 52 - 7 * s + 1.5 * Math.sin(i / 11), lux: jour ? 16000 + 2500 * Math.sin(i / 13) : 40});
+  }
+  return rows;
+}
+
+function etat() {
+  const der = donnees[donnees.length - 1];
+  if (!der) { $('etatTxt').textContent = 'Aucune mesure pour l\'instant'; return; }
+  const min = Math.round((Date.now() - der.t) / 6e4);
+  const enLigne = min <= 12;
+  $('etatDot').style.background = enLigne ? '#2E8B4A' : '#C9861A';
+  $('etatTxt').textContent = enLigne ? `En ligne · mesure il y a ${min < 1 ? 'moins d\'une' : min} min`
+    : `Hors ligne depuis ${min < 120 ? min + ' min' : Math.round(min / 60) + ' h'}`;
+  $('maj').textContent = 'Dernière mesure : ' + heure(der.t);
+}
+
+function cartes() {
+  const der = donnees[donnees.length - 1] || {};
+  $('live').innerHTML = Object.entries(METS).map(([k, m]) => {
+    const v = der[k];
+    let zone = 'Capteur muet', cls = 'ko';
+    if (v != null) {
+      if (k === 'lux' && v < 200) { zone = 'Lampe éteinte (nuit)'; cls = ''; }
+      else if (v < m.ideal[0]) zone = 'Trop bas (idéal ' + fmt(m.ideal[0], m) + ' à ' + fmt(m.ideal[1], m) + ')';
+      else if (v > m.ideal[1]) zone = 'Trop haut (idéal ' + fmt(m.ideal[0], m) + ' à ' + fmt(m.ideal[1], m) + ')';
+      else { zone = 'Dans la zone idéale'; cls = 'ok'; }
+    }
+    return `<div class="card"><span class="lab">${m.nom}</span><span class="val num" style="color:${k === 'eau' ? 'var(--water)' : k === 'lux' ? 'var(--sun)' : 'var(--ink)'}">${esc(fmt(v, m))} <small style="font-size:22px">${m.unite}</small></span><span class="zone ${cls}">${zone}</span></div>`;
+  }).join('');
+}
+
+function boutons() {
+  $('ranges').innerHTML = RANGES.map(r => `<button type="button" data-r="${r[0]}" aria-pressed="${r[0] === range}">${r[1]}</button>`).join('');
+  $('mets').innerHTML = Object.entries(METS).map(([k, m]) => `<button type="button" data-m="${k}" aria-pressed="${k === metric}">${m.nom}</button>`).join('');
+}
+
+// Regroupe les mesures en points (moyenne par tranche) pour la période choisie
+function serie() {
+  const [, , jours, pas] = RANGES.find(r => r[0] === range);
+  const fin = Date.now(), debut = fin - jours * 864e5, ms = pas * 6e4;
+  const n = Math.ceil((fin - debut) / ms), som = new Array(n).fill(0), cnt = new Array(n).fill(0);
+  for (const d of donnees) {
+    const v = d[metric]; if (v == null || d.t < debut) continue;
+    const i = Math.min(n - 1, Math.floor((d.t - debut) / ms));
+    som[i] += v; cnt[i]++;
+  }
+  const pts = [];
+  for (let i = 0; i < n; i++) if (cnt[i]) pts.push({t: debut + (i + 0.5) * ms, v: som[i] / cnt[i]});
+  return {pts, debut, fin, ms};
+}
+
+let courant = null;
+function dessiner() {
+  const svg = $('chart'), W = svg.clientWidth, H = 300, m = METS[metric];
+  const {pts, debut, fin, ms} = serie();
+  courant = {pts, debut, fin, W};
+  const L = 52, R = 14, T = 14, B = 34;
+  const vals = pts.map(p => p.v);
+  let lo = Math.min(m.ideal[0], ...vals), hi = Math.max(m.ideal[1], ...vals);
+  if (metric === 'lux') { lo = 0; } else { const pad = (hi - lo) * 0.1 || 1; lo -= pad; hi += pad; }
+  const x = t => L + (t - debut) / (fin - debut) * (W - L - R);
+  const y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  courant.x = x; courant.y = y;
+  let s = '';
+  for (let k = 0; k <= 4; k++) {
+    const v = lo + (hi - lo) * k / 4, yy = y(v);
+    s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="var(--soft)"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end">${esc(fmt(v, {dec: metric === 'lux' || metric === 'humidite' ? 0 : 1}))}</text>`;
+  }
+  s += `<rect x="${L}" width="${W - L - R}" y="${y(m.ideal[1])}" height="${y(m.ideal[0]) - y(m.ideal[1])}" fill="#2E6B3E" fill-opacity=".09"/>`;
+  // étiquettes de temps
+  const nbT = W < 500 ? 3 : 5;
+  for (let k = 0; k <= nbT; k++) {
+    const t = debut + (fin - debut) * k / nbT, d = new Date(t);
+    const lab = range === '24h' ? d.toLocaleTimeString('fr-FR', {timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit'})
+      : d.toLocaleDateString('fr-FR', {timeZone:'Europe/Paris', day:'numeric', month:'short'});
+    s += `<text x="${x(t)}" y="${H - 10}" text-anchor="${k === 0 ? 'start' : k === nbT ? 'end' : 'middle'}">${lab}</text>`;
+  }
+  // la courbe, coupée là où il manque des mesures
+  let path = '', prev = null;
+  for (const p of pts) {
+    path += (prev && p.t - prev.t <= ms * 3 ? 'L' : 'M') + x(p.t).toFixed(1) + ' ' + y(p.v).toFixed(1);
+    prev = p;
+  }
+  if (pts.length) s += `<path d="${path}" fill="none" stroke="${m.coul}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  else s += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">Pas encore de mesures sur cette période</text>`;
+  s += `<g id="curseur" style="display:none"><line id="cl" y1="${T}" y2="${H - B}" stroke="var(--mute)" stroke-dasharray="3 3"/><circle id="cc" r="5" fill="${m.coul}" stroke="var(--card)" stroke-width="2"/></g>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+  svg.setAttribute('aria-label', `${m.nom}, ${RANGES.find(r => r[0] === range)[1]}`);
+  // statistiques
+  const unite = ' ' + m.unite;
+  if (vals.length) {
+    const mi = Math.min(...vals), ma = Math.max(...vals), moy = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const dans = vals.filter(v => v >= m.ideal[0] && v <= m.ideal[1]).length / vals.length;
+    $('stats').innerHTML = [['Minimum', fmt(mi, m) + unite], ['Moyenne', fmt(moy, m) + unite], ['Maximum', fmt(ma, m) + unite],
+      [metric === 'lux' ? 'Temps en pleine lumière' : 'Temps dans la zone idéale', Math.round(dans * 100) + ' %']]
+      .map(a => `<div><span>${a[0]}</span><b class="num">${esc(a[1])}</b></div>`).join('');
+  } else $('stats').innerHTML = '';
+}
+
+function survol(e) {
+  if (!courant || !courant.pts.length) return;
+  const svg = $('chart'), box = svg.getBoundingClientRect(), px = e.clientX - box.left;
+  const t = courant.debut + (px - 52) / (courant.W - 66) * (courant.fin - courant.debut);
+  let best = courant.pts[0];
+  for (const p of courant.pts) if (Math.abs(p.t - t) < Math.abs(best.t - t)) best = p;
+  const cx = courant.x(best.t), cy = courant.y(best.v), m = METS[metric];
+  $('curseur').style.display = '';
+  $('cl').setAttribute('x1', cx); $('cl').setAttribute('x2', cx);
+  $('cc').setAttribute('cx', cx); $('cc').setAttribute('cy', cy);
+  const tip = $('tip');
+  tip.style.display = 'block';
+  tip.textContent = `${fmt(best.v, m)} ${m.unite} · ${heure(new Date(best.t))}`;
+  tip.style.left = Math.max(80, Math.min(courant.W - 80, cx)) + 'px';
+  tip.style.top = cy + 'px';
+}
+function quitter() { $('tip').style.display = 'none'; const c = $('curseur'); if (c) c.style.display = 'none'; }
+
+$('ranges').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; range = b.dataset.r; boutons(); dessiner(); });
+$('mets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; metric = b.dataset.m; boutons(); dessiner(); });
+$('chart').addEventListener('pointermove', survol);
+$('chart').addEventListener('pointerleave', quitter);
+const ro = new ResizeObserver(() => dessiner());
+ro.observe($('chart'));
+
+// Illustration : plants, racines, bulles
+(function () {
+  let p = '', r = '', b = '';
+  [140, 220, 300, 380].forEach((cx, i) => {
+    p += `<line x1="${cx}" y1="200" x2="${cx}" y2="${140 + i % 2 * 12}" stroke="#2E6B3E" stroke-width="4"/>`;
+    [[-26, 150, -30], [26, 150, 30], [-18, 124, -20], [18, 124, 20], [0, 108, 0]].forEach(([dx, yy, rot]) => {
+      p += `<ellipse cx="${cx + dx}" cy="${yy + i % 2 * 12}" rx="20" ry="11" transform="rotate(${rot} ${cx + dx} ${yy + i % 2 * 12})" fill="${dx ? '#3F8F52' : '#5BAE6A'}"/>`;
+    });
+    p += `<rect x="${cx - 14}" y="194" width="28" height="20" rx="3" fill="#1F4D2C"/>`;
+    for (let k = -2; k <= 2; k++) r += `<path d="M${cx + k * 4} 214 q ${k * 6} 40 ${k * 3} ${70 + Math.abs(k) * 10}"/>`;
+  });
+  for (let k = 0; k < 14; k++) b += `<circle cx="${110 + (k * 53) % 290}" cy="${240 + (k * 37) % 120}" r="${2 + k % 4}"/>`;
+  $('plants').innerHTML = p; $('racines').innerHTML = r; $('bulles').innerHTML = b;
+})();
+
+async function demarrer() {
+  try {
+    donnees = await charger(30);
+  } catch (err) {
+    demo = true;
+    donnees = exemple();
+    $('demo').style.display = 'block';
+  }
+  etat(); cartes(); boutons(); dessiner();
+}
+demarrer();
+// Rafraîchit les valeurs toutes les minutes
+setInterval(async () => {
+  if (demo) return;
+  try { donnees = await charger(30); etat(); cartes(); dessiner(); } catch (e) {}
+}, 60000);
+}
+</script>
+</body>
+</html>
