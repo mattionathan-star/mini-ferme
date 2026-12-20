@@ -176,6 +176,14 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
 .ev span{flex:1 1 260px}
 .ev i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
 </style>
+<section class="wrap" id="photo" hidden>
+  <div class="card journal">
+    <h2 style="font-size:28px" data-t="photo">Photo du jour</h2>
+    <a id="photoLien" href="#" target="_blank" rel="noopener"><img id="photoImg" alt="" style="width:100%;max-height:640px;object-fit:contain;border-radius:10px;background:var(--bg);display:block"></a>
+    <p class="note" id="photoDate"></p>
+  </div>
+</section>
+
 <section class="wrap" id="journal" hidden>
   <div class="card journal">
     <h2 style="font-size:28px" data-t="journal">Derniers événements</h2>
@@ -267,6 +275,7 @@ const TXT = {
     intro: 'Une mini ferme hydroponique pilotée par un ESP32. Ses capteurs mesurent l\'eau, l\'air et la lumière toutes les 5 minutes, et tout arrive ici.',
     every5: 'Une mesure toutes les 5 min', sowing: 'Semis : bientôt',
     lLamp: 'Lampe LED', lProbe: 'Sonde eau DS18B20', lLight: 'Lumière BH1750',
+    photo: 'Photo du jour', photoAlt: 'Les plants de basilic vus par la caméra de la ferme', taken: 'Prise le ',
     journal: 'Derniers événements', evNone: 'Aucun événement pour l\'instant',
     ev: {demarrage: () => 'La ferme a démarré', trop_haut: (n, v) => `${n} trop haute : ${v}`, trop_bas: (n, v) => `${n} trop basse : ${v}`, retour: (n, v) => `${n} revenue à la normale : ${v}`, panne: () => 'Un capteur ne répond plus', panne_fin: () => 'Tous les capteurs répondent à nouveau'},
     evol: 'Évolution', note: 'La bande verte montre la zone idéale pour le basilic. Heures de Paris.',
@@ -297,6 +306,7 @@ const TXT = {
     intro: 'A small hydroponic farm run by an ESP32. Its sensors measure the water, the air and the light every 5 minutes, and everything shows up here.',
     every5: 'One reading every 5 min', sowing: 'Sowing: coming soon',
     lLamp: 'LED lamp', lProbe: 'DS18B20 water probe', lLight: 'BH1750 light',
+    photo: 'Photo of the day', photoAlt: 'The basil plants seen by the farm camera', taken: 'Taken on ',
     journal: 'Recent events', evNone: 'No events yet',
     ev: {demarrage: () => 'The farm started up', trop_haut: (n, v) => `${n} too high: ${v}`, trop_bas: (n, v) => `${n} too low: ${v}`, retour: (n, v) => `${n} back to normal: ${v}`, panne: () => 'A sensor stopped responding', panne_fin: () => 'All sensors responding again'},
     evol: 'History', note: 'The green band shows the ideal range for basil. Paris time.',
@@ -362,7 +372,7 @@ function textes() {
 function changerLangue(l) {
   lang = l;
   try { localStorage.setItem('langue', l); } catch (e) {}
-  textes(); etat(); cartes(); boutons(); dessiner(); journal();
+  textes(); etat(); cartes(); boutons(); dessiner(); journal(); afficherPhoto();
 }
 
 // Enlève les valeurs impossibles (capteur qui a mal lu)
@@ -403,6 +413,23 @@ function exemple() {
       humidite: 52 - 7 * s + 1.5 * Math.sin(i / 11), lux: jour ? 16000 + 2500 * Math.sin(i / 13) : 40});
   }
   return rows;
+}
+
+// ===== Photo du jour =====
+let photo = null;
+async function chargerPhoto() {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/photos?select=created_at,fichier&order=created_at.desc&limit=1`, {headers: {apikey: SUPABASE_CLE}});
+  if (!r.ok) throw new Error('erreur ' + r.status);
+  const l = await r.json();
+  return l.length ? {t: new Date(l[0].created_at), url: `${SUPABASE_URL}/storage/v1/object/public/photos/${encodeURIComponent(l[0].fichier)}`} : null;
+}
+function afficherPhoto() {
+  if (!photo) { $('photo').hidden = true; return; }
+  $('photo').hidden = false;
+  if ($('photoImg').getAttribute('src') !== photo.url) $('photoImg').src = photo.url;
+  $('photoLien').href = photo.url;
+  $('photoImg').alt = T().photoAlt;
+  $('photoDate').textContent = T().taken + heure(photo.t);
 }
 
 // ===== Journal des événements =====
@@ -583,6 +610,8 @@ async function demarrer() {
   textes(); etat(); cartes(); boutons(); dessiner();
   try { evenements = demo ? evenementsExemple() : await chargerEvenements(); } catch (e) { evenements = null; }
   journal();
+  try { photo = demo ? null : await chargerPhoto(); } catch (e) { photo = null; }
+  afficherPhoto();
 }
 demarrer();
 // Rafraîchit les valeurs toutes les minutes
@@ -590,6 +619,7 @@ setInterval(async () => {
   if (demo) return;
   try { donnees = await charger(30); donnees.chargees = true; etat(); cartes(); dessiner(); } catch (e) {}
   try { evenements = await chargerEvenements(); journal(); } catch (e) {}
+  try { photo = await chargerPhoto(); afficherPhoto(); } catch (e) {}
 }, 60000);
 }
 </script>
