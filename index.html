@@ -34,6 +34,9 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
 .links{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px}
 .links a{color:var(--mute);text-decoration:none;padding:6px 0}
 .links a:hover{color:var(--ink)}
+.lang{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:13px;font-weight:600}
+.lang button{border:0;min-height:36px;min-width:44px;padding:0 12px;background:var(--card);color:var(--mute)}
+.lang button[aria-pressed=true]{background:var(--green);color:var(--card)}
 </style>
 <header>
   <div class="wrap">
@@ -43,9 +46,13 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
         Mini Ferme Connectée
       </a>
       <div class="links">
-        <a href="#direct">En direct</a>
-        <a href="#courbes">Courbes</a>
-        <a href="#projet">Le projet</a>
+        <a href="#direct" data-t="navLive">En direct</a>
+        <a href="#courbes" data-t="navCharts">Courbes</a>
+        <a href="#projet" data-t="navProject">Le projet</a>
+      </div>
+      <div class="lang" role="group" aria-label="Langue / Language">
+        <button type="button" id="btnFr" lang="fr" aria-pressed="true">FR</button>
+        <button type="button" id="btnEn" lang="en" aria-pressed="false">EN</button>
       </div>
     </nav>
   </div>
@@ -65,14 +72,14 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
 <main>
 <section class="wrap hero">
   <div>
-    <h1>Du basilic dans un ancien aquarium, qui donne ses nouvelles en direct</h1>
-    <p>Une mini ferme hydroponique pilotée par un ESP32. Ses capteurs mesurent l'eau, l'air et la lumière toutes les 5 minutes, et tout arrive ici.</p>
+    <h1 data-t="h1">Du basilic dans un ancien aquarium, qui donne ses nouvelles en direct</h1>
+    <p data-t="intro">Une mini ferme hydroponique pilotée par un ESP32. Ses capteurs mesurent l'eau, l'air et la lumière toutes les 5 minutes, et tout arrive ici.</p>
     <div class="chips">
       <span class="pill" id="etat"><span class="dot" id="etatDot"></span><span id="etatTxt">Connexion…</span></span>
-      <span class="pill">Une mesure toutes les 5 min</span>
-      <span class="pill">Semis : bientôt</span>
+      <span class="pill" data-t="every5">Une mesure toutes les 5 min</span>
+      <span class="pill" data-t="sowing">Semis : bientôt</span>
     </div>
-    <div class="demo" id="demo">Aperçu : données d'exemple. Les vraies mesures s'affichent sur le site en ligne.</div>
+    <div class="demo" id="demo"></div>
   </div>
   <svg class="illu" viewBox="0 0 520 400" role="img" aria-label="Illustration de la ferme : un aquarium avec quatre plants de basilic, une lampe au-dessus et les capteurs">
     <defs>
@@ -83,7 +90,7 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
     <rect x="110" y="20" width="300" height="16" rx="8" fill="#3B4A40"/>
     <line x1="130" y1="36" x2="130" y2="44" stroke="#3B4A40" stroke-width="3"/><line x1="390" y1="36" x2="390" y2="44" stroke="#3B4A40" stroke-width="3"/>
     <polygon points="120,36 400,36 460,200 60,200" fill="url(#lumG)"/>
-    <text x="420" y="32">Lampe LED</text>
+    <text x="420" y="32" data-t="lLamp">Lampe LED</text>
     <!-- plants -->
     <g id="plants"></g>
     <!-- couvercle -->
@@ -96,7 +103,7 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
     <!-- sonde eau -->
     <line x1="420" y1="180" x2="420" y2="330" stroke="#1C2A21" stroke-width="3"/>
     <rect x="415" y="318" width="10" height="26" rx="4" fill="#B8C0C4" stroke="#1C2A21"/>
-    <text x="300" y="394">Sonde eau DS18B20</text>
+    <text x="300" y="394" data-t="lProbe">Sonde eau DS18B20</text>
     <!-- boîtier ESP32 -->
     <rect x="452" y="230" width="58" height="80" rx="8" fill="#1C2A21"/>
     <rect x="462" y="244" width="38" height="24" rx="3" fill="#2E6B3E"/>
@@ -107,7 +114,7 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
     <g stroke="#1C2A21" stroke-width="1.5"><line x1="22" y1="130" x2="44" y2="130"/><line x1="22" y1="138" x2="44" y2="138"/><line x1="22" y1="146" x2="44" y2="146"/><line x1="22" y1="154" x2="44" y2="154"/></g>
     <text x="8" y="186">Air DHT22</text>
     <rect x="222" y="58" width="76" height="20" rx="4" fill="#23628A"/><circle cx="260" cy="68" r="5" fill="#F2F4EC"/>
-    <text x="306" y="73">Lumière BH1750</text>
+    <text x="306" y="73" data-t="lLight">Lumière BH1750</text>
   </svg>
 </section>
 
@@ -121,7 +128,7 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
 .maj{font-size:13px;color:var(--mute);padding-bottom:6px}
 </style>
 <section class="wrap" id="direct" aria-label="Mesures actuelles">
-  <h2 style="font-size:28px;margin-bottom:6px">En direct</h2>
+  <h2 style="font-size:28px;margin-bottom:6px" data-t="navLive">En direct</h2>
   <p class="maj" id="maj">Chargement des mesures…</p>
   <div class="live" id="live"></div>
 </section>
@@ -148,7 +155,7 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
 <section class="wrap" id="courbes">
   <div class="card chartbox">
     <div class="bar">
-      <h2 style="font-size:28px">Évolution</h2>
+      <h2 style="font-size:28px" data-t="evol">Évolution</h2>
       <div class="seg" role="group" aria-label="Période" id="ranges"></div>
     </div>
     <div class="mets" role="group" aria-label="Mesure affichée" id="mets"></div>
@@ -157,7 +164,7 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
       <div class="tip" id="tip"></div>
     </div>
     <div class="stats" id="stats"></div>
-    <p class="note">La bande verte montre la zone idéale pour le basilic. Heures de Paris.</p>
+    <p class="note" data-t="note">La bande verte montre la zone idéale pour le basilic. Heures de Paris.</p>
   </div>
 </section>
 
@@ -189,33 +196,33 @@ td:first-child{font-weight:600}
 .fait{border-left:4px solid var(--green)}
 </style>
 <section class="wrap proj" id="projet">
-  <h2>Le projet</h2>
-  <p class="lead">Une mini ferme hydroponique sur un bureau d'étudiant. Les racines baignent dans une eau nourrie et oxygénée, une lampe LED remplace le soleil, et des capteurs surveillent tout. Aujourd'hui du basilic, demain d'autres plantes, et peut-être de l'aquaponie avec des poissons.</p>
+  <h2 data-t="navProject">Le projet</h2>
+  <p class="lead" data-t="lead">Une mini ferme hydroponique sur un bureau d'étudiant. Les racines baignent dans une eau nourrie et oxygénée, une lampe LED remplace le soleil, et des capteurs surveillent tout. Aujourd'hui du basilic, demain d'autres plantes, et peut-être de l'aquaponie avec des poissons.</p>
 
   <div class="trio">
-    <div class="card"><h3>Pourquoi</h3><p>L'agriculture urbaine produit près des consommateurs, avec peu d'eau et sans sol. Je voulais comprendre ce système de l'intérieur, à petite échelle.</p></div>
-    <div class="card"><h3>Comment</h3><p>Culture en eau profonde (DWC) : 4 plants dans un ancien aquarium, un bulleur pour l'oxygène, une lampe LED et un ESP32 qui surveille tout.</p></div>
-    <div class="card"><h3>Ce que j'en tire</h3><p>De l'électronique, de la soudure, du code, de l'impression 3D, et des données de culture que j'analyserai avec R.</p></div>
+    <div class="card"><h3 data-t="why">Pourquoi</h3><p data-t="whyP">L'agriculture urbaine produit près des consommateurs, avec peu d'eau et sans sol. Je voulais comprendre ce système de l'intérieur, à petite échelle.</p></div>
+    <div class="card"><h3 data-t="how">Comment</h3><p data-t="howP">Culture en eau profonde (DWC) : 4 plants dans un ancien aquarium, un bulleur pour l'oxygène, une lampe LED et un ESP32 qui surveille tout.</p></div>
+    <div class="card"><h3 data-t="learn">Ce que j'en tire</h3><p data-t="learnP">De l'électronique, de la soudure, du code, de l'impression 3D, et des données de culture que j'analyserai avec R.</p></div>
   </div>
 
-  <h3 style="font-size:24px">Le circuit de l'information</h3>
+  <h3 style="font-size:24px" data-t="flow">Le circuit de l'information</h3>
   <div class="flow">
-    <div class="card"><small>1 · Mesurer</small><b>Capteurs</b><p>Température de l'eau et de l'air, humidité, lumière, toutes les 30 secondes.</p></div>
+    <div class="card"><small data-t="f1">1 · Mesurer</small><b data-t="f1b">Capteurs</b><p data-t="f1p">Température de l'eau et de l'air, humidité, lumière, toutes les 30 secondes.</p></div>
     <div class="arrow" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-    <div class="card mid"><small>2 · Décider</small><b>ESP32</b><p>Vérifie que tout reste dans les limites, garde l'heure exacte et envoie une alerte si besoin.</p></div>
+    <div class="card mid"><small data-t="f2">2 · Décider</small><b>ESP32</b><p data-t="f2p">Vérifie que tout reste dans les limites, garde l'heure exacte et envoie une alerte si besoin.</p></div>
     <div class="arrow" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-    <div class="card"><small>3 · Partager</small><b>Ce site et Telegram</b><p>Une mesure enregistrée toutes les 5 minutes pour ce site, les alertes sur mon téléphone.</p></div>
+    <div class="card"><small data-t="f3">3 · Partager</small><b data-t="f3b">Ce site et Telegram</b><p data-t="f3p">Une mesure enregistrée toutes les 5 minutes pour ce site, les alertes sur mon téléphone.</p></div>
   </div>
 
-  <h3 style="font-size:24px">Le matériel</h3>
+  <h3 style="font-size:24px" data-t="hw">Le matériel</h3>
   <div class="card scroll">
     <table>
-      <thead><tr><th>Composant</th><th>Rôle</th></tr></thead>
+      <thead><tr><th data-t="comp">Composant</th><th data-t="role">Rôle</th></tr></thead>
       <tbody id="materiel"></tbody>
     </table>
   </div>
 
-  <h3 style="font-size:24px">Où en est le projet</h3>
+  <h3 style="font-size:24px" data-t="status">Où en est le projet</h3>
   <ul class="steps" id="etapes"></ul>
 </section>
 </main>
@@ -226,7 +233,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 </style>
 <footer>
   <div class="wrap">
-    <span>Projet de Nathan Mattio, étudiant ingénieur à l'ESA Angers</span>
+    <span data-t="foot">Projet de Nathan Mattio, étudiant ingénieur à l'ESA Angers</span>
     <a href="https://www.linkedin.com/in/nathanmattio/">LinkedIn</a>
   </div>
 </footer>
@@ -237,47 +244,107 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 const SUPABASE_URL = 'https://bgnextglfwmcikaclgfa.supabase.co';
 const SUPABASE_CLE = 'sb_publishable_vKGS67XvbXg80dQ_dl9HJA_m0sXCMcP';
 
-// Les 4 mesures : nom, unité, zone idéale, limites physiques (au-delà = lecture fausse)
-const METS = {
-  eau:      {nom:'Température de l\'eau', court:'Eau', unite:'°C', dec:1, ideal:[18,24], ok:[0,40], coul:'#23628A'},
-  air:      {nom:'Température de l\'air', court:'Air', unite:'°C', dec:1, ideal:[18,26], ok:[-10,50], coul:'#2E6B3E'},
-  humidite: {nom:'Humidité de l\'air', court:'Humidité', unite:'%', dec:0, ideal:[40,80], ok:[0,100], coul:'#5B6F2A'},
-  lux:      {nom:'Lumière reçue', court:'Lumière', unite:'lux', dec:0, ideal:[10000,30000], ok:[0,120000], coul:'#A8650B'}
+// ===== Tous les textes, en français et en anglais =====
+const TXT = {
+  fr: {
+    navLive: 'En direct', navCharts: 'Courbes', navProject: 'Le projet',
+    h1: 'Du basilic dans un ancien aquarium, qui donne ses nouvelles en direct',
+    intro: 'Une mini ferme hydroponique pilotée par un ESP32. Ses capteurs mesurent l\'eau, l\'air et la lumière toutes les 5 minutes, et tout arrive ici.',
+    every5: 'Une mesure toutes les 5 min', sowing: 'Semis : bientôt',
+    lLamp: 'Lampe LED', lProbe: 'Sonde eau DS18B20', lLight: 'Lumière BH1750',
+    evol: 'Évolution', note: 'La bande verte montre la zone idéale pour le basilic. Heures de Paris.',
+    lead: 'Une mini ferme hydroponique sur un bureau d\'étudiant. Les racines baignent dans une eau nourrie et oxygénée, une lampe LED remplace le soleil, et des capteurs surveillent tout. Aujourd\'hui du basilic, demain d\'autres plantes, et peut-être de l\'aquaponie avec des poissons.',
+    why: 'Pourquoi', whyP: 'L\'agriculture urbaine produit près des consommateurs, avec peu d\'eau et sans sol. Je voulais comprendre ce système de l\'intérieur, à petite échelle.',
+    how: 'Comment', howP: 'Culture en eau profonde (DWC) : 4 plants dans un ancien aquarium, un bulleur pour l\'oxygène, une lampe LED et un ESP32 qui surveille tout.',
+    learn: 'Ce que j\'en tire', learnP: 'De l\'électronique, de la soudure, du code, de l\'impression 3D, et des données de culture que j\'analyserai avec R.',
+    flow: 'Le circuit de l\'information',
+    f1: '1 · Mesurer', f1b: 'Capteurs', f1p: 'Température de l\'eau et de l\'air, humidité, lumière, toutes les 30 secondes.',
+    f2: '2 · Décider', f2p: 'Vérifie que tout reste dans les limites, garde l\'heure exacte et envoie une alerte si besoin.',
+    f3: '3 · Partager', f3b: 'Ce site et Telegram', f3p: 'Une mesure enregistrée toutes les 5 minutes pour ce site, les alertes sur mon téléphone.',
+    hw: 'Le matériel', comp: 'Composant', role: 'Rôle', status: 'Où en est le projet',
+    foot: 'Projet de Nathan Mattio, étudiant ingénieur à l\'ESA Angers',
+    demo: 'Aperçu : données d\'exemple. Les vraies mesures s\'affichent sur le site en ligne.', detail: 'Détail : ',
+    loading: 'Chargement…', noData: 'Aucune mesure pour l\'instant', last: 'Dernière mesure : ',
+    online: m => `En ligne · mesure il y a ${m < 1 ? 'moins d\'une' : m} min`,
+    offline: m => `Hors ligne depuis ${m < 120 ? m + ' min' : Math.round(m / 60) + ' h'}`,
+    mute: 'Capteur muet', night: 'Lampe éteinte (nuit)', low: 'Trop bas', high: 'Trop haut', ideal: 'idéal', to: 'à', inside: 'Dans la zone idéale',
+    min: 'Minimum', avg: 'Moyenne', max: 'Maximum', inZone: 'Temps dans la zone idéale', inLight: 'Temps en pleine lumière',
+    empty: 'Pas encore de mesures sur cette période', ranges: ['24 h', '7 jours', '30 jours'],
+    mets: {eau: 'Température de l\'eau', air: 'Température de l\'air', humidite: 'Humidité de l\'air', lux: 'Lumière reçue'},
+    materiel: [['ESP32 DevKitC','Le cerveau, avec le wifi'],['DS18B20','Température de l\'eau (sonde étanche)'],['DHT22','Température et humidité de l\'air'],['BH1750','Lumière reçue par les plants'],['DS3231','Horloge, garde l\'heure même sans courant'],['ESP32-CAM','Photo du jour, et bientôt un timelapse'],['MOSFET D4184','Commande de la pompe'],['Mini560','Convertit le 16 V de l\'alimentation en 5 V'],['Écran tactile 2,8"','Affichage sur place']],
+    etapes: [['Capteurs soudés et testés','Eau, air, humidité, lumière, horloge'],['Alertes Telegram','Résumé chaque heure, alerte si une valeur sort des limites'],['Mesures en ligne','Enregistrées toutes les 5 minutes, affichées ici'],['Photo du jour','La caméra publiera une photo par jour sur ce site'],['Semis du basilic','Puis le suivi de la croissance'],['Niveau d\'eau et pompe','Remplissage automatique'],['Aquaponie','Ajouter des poissons au système']]
+  },
+  en: {
+    navLive: 'Live', navCharts: 'Charts', navProject: 'The project',
+    h1: 'Basil in an old aquarium, reporting live',
+    intro: 'A small hydroponic farm run by an ESP32. Its sensors measure the water, the air and the light every 5 minutes, and everything shows up here.',
+    every5: 'One reading every 5 min', sowing: 'Sowing: coming soon',
+    lLamp: 'LED lamp', lProbe: 'DS18B20 water probe', lLight: 'BH1750 light',
+    evol: 'History', note: 'The green band shows the ideal range for basil. Paris time.',
+    lead: 'A small hydroponic farm on a student\'s desk. The roots sit in fed, oxygenated water, an LED lamp stands in for the sun, and sensors keep an eye on everything. Basil today, other plants tomorrow, and maybe aquaponics with fish.',
+    why: 'Why', whyP: 'Urban farming grows food close to the people who eat it, with little water and no soil. I wanted to understand this system from the inside, on a small scale.',
+    how: 'How', howP: 'Deep water culture (DWC): 4 plants in an old aquarium, an air pump for oxygen, an LED lamp and an ESP32 that watches over everything.',
+    learn: 'What I get out of it', learnP: 'Electronics, soldering, code, 3D printing, and growing data that I will analyse with R.',
+    flow: 'How the information flows',
+    f1: '1 · Measure', f1b: 'Sensors', f1p: 'Water and air temperature, humidity and light, every 30 seconds.',
+    f2: '2 · Decide', f2p: 'Checks that everything stays within limits, keeps the exact time and sends an alert when needed.',
+    f3: '3 · Share', f3b: 'This site and Telegram', f3p: 'One reading saved every 5 minutes for this site, alerts on my phone.',
+    hw: 'The hardware', comp: 'Component', role: 'Role', status: 'Where the project stands',
+    foot: 'A project by Nathan Mattio, engineering student at ESA Angers (France)',
+    demo: 'Preview: sample data. The real readings appear on the live site.', detail: 'Details: ',
+    loading: 'Loading…', noData: 'No readings yet', last: 'Last reading: ',
+    online: m => `Online · last reading ${m < 1 ? 'under a minute' : m + ' min'} ago`,
+    offline: m => `Offline for ${m < 120 ? m + ' min' : Math.round(m / 60) + ' h'}`,
+    mute: 'Sensor not responding', night: 'Lamp off (night)', low: 'Too low', high: 'Too high', ideal: 'ideal', to: 'to', inside: 'In the ideal range',
+    min: 'Minimum', avg: 'Average', max: 'Maximum', inZone: 'Time in the ideal range', inLight: 'Time in full light',
+    empty: 'No readings for this period yet', ranges: ['24 h', '7 days', '30 days'],
+    mets: {eau: 'Water temperature', air: 'Air temperature', humidite: 'Air humidity', lux: 'Light received'},
+    materiel: [['ESP32 DevKitC','The brain, with wifi'],['DS18B20','Water temperature (waterproof probe)'],['DHT22','Air temperature and humidity'],['BH1750','Light reaching the plants'],['DS3231','Clock, keeps time even without power'],['ESP32-CAM','Photo of the day, and soon a timelapse'],['MOSFET D4184','Switches the pump'],['Mini560','Turns the 16 V supply into 5 V'],['2.8" touchscreen','Display on site']],
+    etapes: [['Sensors soldered and tested','Water, air, humidity, light, clock'],['Telegram alerts','Hourly summary, alert when a value goes out of range'],['Readings online','Saved every 5 minutes, shown here'],['Photo of the day','The camera will post one photo a day on this site'],['Sowing the basil','Then tracking its growth'],['Water level and pump','Automatic refilling'],['Aquaponics','Adding fish to the system']]
+  }
 };
-const RANGES = [['24h','24 h',1,5],['7j','7 jours',7,30],['30j','30 jours',30,120]]; // id, libellé, jours, minutes par point
+const FAIT = [1, 1, 1, 0, 0, 0, 0];   // 1 = étape faite
 
-const MATERIEL = [
-  ['ESP32 DevKitC','Le cerveau, avec le wifi'],
-  ['DS18B20','Température de l\'eau (sonde étanche)'],
-  ['DHT22','Température et humidité de l\'air'],
-  ['BH1750','Lumière reçue par les plants'],
-  ['DS3231','Horloge, garde l\'heure même sans courant'],
-  ['ESP32-CAM','Photo du jour, et bientôt un timelapse'],
-  ['MOSFET D4184','Commande de la pompe'],
-  ['Mini560','Convertit le 16 V de l\'alimentation en 5 V'],
-  ['Écran tactile 2,8"','Affichage sur place']
-];
-const ETAPES = [
-  [1,'Capteurs soudés et testés','Eau, air, humidité, lumière, horloge'],
-  [1,'Alertes Telegram','Résumé chaque heure, alerte si une valeur sort des limites'],
-  [1,'Mesures en ligne','Enregistrées toutes les 5 minutes, affichées ici'],
-  [0,'Photo du jour','La caméra publiera une photo par jour sur ce site'],
-  [0,'Semis du basilic','Puis le suivi de la croissance'],
-  [0,'Niveau d\'eau et pompe','Remplissage automatique'],
-  [0,'Aquaponie','Ajouter des poissons au système']
-];
+// Les 4 mesures : unité, zone idéale, limites physiques (au-delà = lecture fausse)
+const METS = {
+  eau:      {unite:'°C', dec:1, ideal:[18,24], ok:[0,40], coul:'#23628A'},
+  air:      {unite:'°C', dec:1, ideal:[18,26], ok:[-10,50], coul:'#2E6B3E'},
+  humidite: {unite:'%', dec:0, ideal:[40,80], ok:[0,100], coul:'#5B6F2A'},
+  lux:      {unite:'lux', dec:0, ideal:[10000,30000], ok:[0,120000], coul:'#A8650B'}
+};
+const RANGES = [['24h',1,5],['7j',7,30],['30j',30,120]]; // id, jours, minutes par point
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = (v, m) => v == null ? '–' : (m.dec ? v.toFixed(m.dec).replace('.', ',') : Math.round(v).toLocaleString('fr-FR'));
-const heure = d => d.toLocaleString('fr-FR', {timeZone:'Europe/Paris', weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
 
-$('materiel').innerHTML = MATERIEL.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
-$('etapes').innerHTML = ETAPES.map(e => `<li class="card ${e[0] ? 'fait' : ''}"><b>${e[0] ? '✓ ' : ''}${e[1]}</b><span>${e[2]}</span></li>`).join('');
+// Langue : choix enregistré, sinon celle du navigateur
+let lang = 'fr';
+try { lang = localStorage.getItem('langue') || ''; } catch (e) {}
+if (lang !== 'fr' && lang !== 'en') lang = (navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+const T = () => TXT[lang];
+const LOC = () => lang === 'fr' ? 'fr-FR' : 'en-GB';
+const fmt = (v, m) => v == null ? '–' : Number(v).toLocaleString(LOC(), {minimumFractionDigits: m.dec || 0, maximumFractionDigits: m.dec || 0});
+const heure = d => d.toLocaleString(LOC(), {timeZone:'Europe/Paris', weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
 
-let donnees = [];      // toutes les mesures chargées (30 jours max)
-let demo = false;
+let donnees = [];
+let demo = false, erreur = '';
 let range = '24h', metric = 'eau';
+
+function textes() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T()[el.dataset.t]; });
+  $('btnFr').setAttribute('aria-pressed', lang === 'fr');
+  $('btnEn').setAttribute('aria-pressed', lang === 'en');
+  $('materiel').innerHTML = T().materiel.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  $('etapes').innerHTML = T().etapes.map((e, i) => `<li class="card ${FAIT[i] ? 'fait' : ''}"><b>${FAIT[i] ? '✓ ' : ''}${e[0]}</b><span>${e[1]}</span></li>`).join('');
+  $('demo').textContent = T().demo + (erreur ? ` (${T().detail}${erreur})` : '');
+}
+
+function changerLangue(l) {
+  lang = l;
+  try { localStorage.setItem('langue', l); } catch (e) {}
+  textes(); etat(); cartes(); boutons(); dessiner();
+}
 
 // Enlève les valeurs impossibles (capteur qui a mal lu)
 function nettoyer(rows) {
@@ -321,38 +388,38 @@ function exemple() {
 
 function etat() {
   const der = donnees[donnees.length - 1];
-  if (!der) { $('etatTxt').textContent = 'Aucune mesure pour l\'instant'; return; }
+  if (!der) { $('etatTxt').textContent = donnees.chargees ? T().noData : T().loading; $('maj').textContent = ''; return; }
   const min = Math.round((Date.now() - der.t) / 6e4);
   const enLigne = min <= 12;
   $('etatDot').style.background = enLigne ? '#2E8B4A' : '#C9861A';
-  $('etatTxt').textContent = enLigne ? `En ligne · mesure il y a ${min < 1 ? 'moins d\'une' : min} min`
-    : `Hors ligne depuis ${min < 120 ? min + ' min' : Math.round(min / 60) + ' h'}`;
-  $('maj').textContent = 'Dernière mesure : ' + heure(der.t);
+  $('etatTxt').textContent = enLigne ? T().online(min) : T().offline(min);
+  $('maj').textContent = T().last + heure(der.t);
 }
 
 function cartes() {
   const der = donnees[donnees.length - 1] || {};
   $('live').innerHTML = Object.entries(METS).map(([k, m]) => {
-    const v = der[k];
-    let zone = 'Capteur muet', cls = 'ko';
+    const v = der[k], t = T();
+    const zone = ' (' + t.ideal + ' ' + fmt(m.ideal[0], m) + ' ' + t.to + ' ' + fmt(m.ideal[1], m) + ')';
+    let txt = t.mute, cls = 'ko';
     if (v != null) {
-      if (k === 'lux' && v < 200) { zone = 'Lampe éteinte (nuit)'; cls = ''; }
-      else if (v < m.ideal[0]) zone = 'Trop bas (idéal ' + fmt(m.ideal[0], m) + ' à ' + fmt(m.ideal[1], m) + ')';
-      else if (v > m.ideal[1]) zone = 'Trop haut (idéal ' + fmt(m.ideal[0], m) + ' à ' + fmt(m.ideal[1], m) + ')';
-      else { zone = 'Dans la zone idéale'; cls = 'ok'; }
+      if (k === 'lux' && v < 200) { txt = t.night; cls = ''; }
+      else if (v < m.ideal[0]) txt = t.low + zone;
+      else if (v > m.ideal[1]) txt = t.high + zone;
+      else { txt = t.inside; cls = 'ok'; }
     }
-    return `<div class="card"><span class="lab">${m.nom}</span><span class="val num" style="color:${k === 'eau' ? 'var(--water)' : k === 'lux' ? 'var(--sun)' : 'var(--ink)'}">${esc(fmt(v, m))} <small style="font-size:22px">${m.unite}</small></span><span class="zone ${cls}">${zone}</span></div>`;
+    return `<div class="card"><span class="lab">${t.mets[k]}</span><span class="val num" style="color:${k === 'eau' ? 'var(--water)' : k === 'lux' ? 'var(--sun)' : 'var(--ink)'}">${esc(fmt(v, m))} <small style="font-size:22px">${m.unite}</small></span><span class="zone ${cls}">${txt}</span></div>`;
   }).join('');
 }
 
 function boutons() {
-  $('ranges').innerHTML = RANGES.map(r => `<button type="button" data-r="${r[0]}" aria-pressed="${r[0] === range}">${r[1]}</button>`).join('');
-  $('mets').innerHTML = Object.entries(METS).map(([k, m]) => `<button type="button" data-m="${k}" aria-pressed="${k === metric}">${m.nom}</button>`).join('');
+  $('ranges').innerHTML = RANGES.map((r, i) => `<button type="button" data-r="${r[0]}" aria-pressed="${r[0] === range}">${T().ranges[i]}</button>`).join('');
+  $('mets').innerHTML = Object.keys(METS).map(k => `<button type="button" data-m="${k}" aria-pressed="${k === metric}">${T().mets[k]}</button>`).join('');
 }
 
 // Regroupe les mesures en points (moyenne par tranche) pour la période choisie
 function serie() {
-  const [, , jours, pas] = RANGES.find(r => r[0] === range);
+  const [, jours, pas] = RANGES.find(r => r[0] === range);
   const fin = Date.now(), debut = fin - jours * 864e5, ms = pas * 6e4;
   const n = Math.ceil((fin - debut) / ms), som = new Array(n).fill(0), cnt = new Array(n).fill(0);
   for (const d of donnees) {
@@ -368,14 +435,15 @@ function serie() {
 let courant = null;
 function dessiner() {
   const svg = $('chart'), W = svg.clientWidth, H = 300, m = METS[metric];
+  if (!W) return;
   const {pts, debut, fin, ms} = serie();
   courant = {pts, debut, fin, W};
-  const L = 52, R = 14, T = 14, B = 34;
+  const L = 52, R = 14, T0 = 14, B = 34;
   const vals = pts.map(p => p.v);
   let lo = Math.min(m.ideal[0], ...vals), hi = Math.max(m.ideal[1], ...vals);
   if (metric === 'lux') { lo = 0; } else { const pad = (hi - lo) * 0.1 || 1; lo -= pad; hi += pad; }
   const x = t => L + (t - debut) / (fin - debut) * (W - L - R);
-  const y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const y = v => T0 + (1 - (v - lo) / (hi - lo)) * (H - T0 - B);
   courant.x = x; courant.y = y;
   let s = '';
   for (let k = 0; k <= 4; k++) {
@@ -383,12 +451,11 @@ function dessiner() {
     s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="var(--soft)"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end">${esc(fmt(v, {dec: metric === 'lux' || metric === 'humidite' ? 0 : 1}))}</text>`;
   }
   s += `<rect x="${L}" width="${W - L - R}" y="${y(m.ideal[1])}" height="${y(m.ideal[0]) - y(m.ideal[1])}" fill="#2E6B3E" fill-opacity=".09"/>`;
-  // étiquettes de temps
   const nbT = W < 500 ? 3 : 5;
   for (let k = 0; k <= nbT; k++) {
     const t = debut + (fin - debut) * k / nbT, d = new Date(t);
-    const lab = range === '24h' ? d.toLocaleTimeString('fr-FR', {timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit'})
-      : d.toLocaleDateString('fr-FR', {timeZone:'Europe/Paris', day:'numeric', month:'short'});
+    const lab = range === '24h' ? d.toLocaleTimeString(LOC(), {timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit'})
+      : d.toLocaleDateString(LOC(), {timeZone:'Europe/Paris', day:'numeric', month:'short'});
     s += `<text x="${x(t)}" y="${H - 10}" text-anchor="${k === 0 ? 'start' : k === nbT ? 'end' : 'middle'}">${lab}</text>`;
   }
   // la courbe, coupée là où il manque des mesures
@@ -398,25 +465,25 @@ function dessiner() {
     prev = p;
   }
   if (pts.length) s += `<path d="${path}" fill="none" stroke="${m.coul}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-  else s += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">Pas encore de mesures sur cette période</text>`;
-  s += `<g id="curseur" style="display:none"><line id="cl" y1="${T}" y2="${H - B}" stroke="var(--mute)" stroke-dasharray="3 3"/><circle id="cc" r="5" fill="${m.coul}" stroke="var(--card)" stroke-width="2"/></g>`;
+  else s += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">${T().empty}</text>`;
+  s += `<g id="curseur" style="display:none"><line id="cl" y1="${T0}" y2="${H - B}" stroke="var(--mute)" stroke-dasharray="3 3"/><circle id="cc" r="5" fill="${m.coul}" stroke="var(--card)" stroke-width="2"/></g>`;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = s;
-  svg.setAttribute('aria-label', `${m.nom}, ${RANGES.find(r => r[0] === range)[1]}`);
+  svg.setAttribute('aria-label', `${T().mets[metric]}, ${T().ranges[RANGES.findIndex(r => r[0] === range)]}`);
   // statistiques
-  const unite = ' ' + m.unite;
+  const unite = ' ' + m.unite, t = T();
   if (vals.length) {
     const mi = Math.min(...vals), ma = Math.max(...vals), moy = vals.reduce((a, b) => a + b, 0) / vals.length;
     const dans = vals.filter(v => v >= m.ideal[0] && v <= m.ideal[1]).length / vals.length;
-    $('stats').innerHTML = [['Minimum', fmt(mi, m) + unite], ['Moyenne', fmt(moy, m) + unite], ['Maximum', fmt(ma, m) + unite],
-      [metric === 'lux' ? 'Temps en pleine lumière' : 'Temps dans la zone idéale', Math.round(dans * 100) + ' %']]
+    $('stats').innerHTML = [[t.min, fmt(mi, m) + unite], [t.avg, fmt(moy, m) + unite], [t.max, fmt(ma, m) + unite],
+      [metric === 'lux' ? t.inLight : t.inZone, Math.round(dans * 100) + ' %']]
       .map(a => `<div><span>${a[0]}</span><b class="num">${esc(a[1])}</b></div>`).join('');
   } else $('stats').innerHTML = '';
 }
 
 function survol(e) {
   if (!courant || !courant.pts.length) return;
-  const svg = $('chart'), box = svg.getBoundingClientRect(), px = e.clientX - box.left;
+  const box = $('chart').getBoundingClientRect(), px = e.clientX - box.left;
   const t = courant.debut + (px - 52) / (courant.W - 66) * (courant.fin - courant.debut);
   let best = courant.pts[0];
   for (const p of courant.pts) if (Math.abs(p.t - t) < Math.abs(best.t - t)) best = p;
@@ -432,6 +499,8 @@ function survol(e) {
 }
 function quitter() { $('tip').style.display = 'none'; const c = $('curseur'); if (c) c.style.display = 'none'; }
 
+$('btnFr').addEventListener('click', () => changerLangue('fr'));
+$('btnEn').addEventListener('click', () => changerLangue('en'));
 $('ranges').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; range = b.dataset.r; boutons(); dessiner(); });
 $('mets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; metric = b.dataset.m; boutons(); dessiner(); });
 $('chart').addEventListener('pointermove', survol);
@@ -455,21 +524,23 @@ ro.observe($('chart'));
 })();
 
 async function demarrer() {
+  textes(); etat(); boutons();
   try {
     donnees = await charger(30);
   } catch (err) {
     demo = true;
+    erreur = err && err.message ? err.message : String(err);
     donnees = exemple();
     $('demo').style.display = 'block';
-    $('demo').textContent += ' (Détail : ' + (err && err.message ? err.message : err) + ')';
   }
-  etat(); cartes(); boutons(); dessiner();
+  donnees.chargees = true;
+  textes(); etat(); cartes(); boutons(); dessiner();
 }
 demarrer();
 // Rafraîchit les valeurs toutes les minutes
 setInterval(async () => {
   if (demo) return;
-  try { donnees = await charger(30); etat(); cartes(); dessiner(); } catch (e) {}
+  try { donnees = await charger(30); donnees.chargees = true; etat(); cartes(); dessiner(); } catch (e) {}
 }, 60000);
 }
 </script>
