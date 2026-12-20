@@ -297,8 +297,8 @@ async function charger(jours) {
   let tout = [], offset = 0;
   while (true) {
     const url = `${SUPABASE_URL}/rest/v1/mesures?select=created_at,eau,air,humidite,lux&created_at=gte.${depuis}&order=created_at.asc&limit=1000&offset=${offset}`;
-    const r = await fetch(url, {headers: {apikey: SUPABASE_CLE, Authorization: 'Bearer ' + SUPABASE_CLE}});
-    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const r = await fetch(url, {headers: {apikey: SUPABASE_CLE}});
+    if (!r.ok) throw new Error('erreur ' + r.status + ' ' + (await r.text()).slice(0, 160));
     const lot = await r.json();
     tout = tout.concat(lot);
     if (lot.length < 1000) break;
@@ -461,6 +461,7 @@ async function demarrer() {
     demo = true;
     donnees = exemple();
     $('demo').style.display = 'block';
+    $('demo').textContent += ' (Détail : ' + (err && err.message ? err.message : err) + ')';
   }
   etat(); cartes(); boutons(); dessiner();
 }
