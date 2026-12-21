@@ -12,6 +12,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#F2F4EC,#121813);--card:light-dark(#FFFFFF,#1A221C);--line:light-dark(#DCE3D3,#2C3A2F);--soft:light-dark(#E6EBDF,#243026);--ink:light-dark(#1C2A21,#E6EDE3);--mute:light-dark(#56645A,#A3B1A6);--green:light-dark(#2E6B3E,#7CC48E);--greenbg:light-dark(#E3EEDC,#203626);--water:light-dark(#23628A,#7DB8DE);--sun:light-dark(#8A4F05,#E7B05A);--warn:light-dark(#9A4A06,#F0A35E);--warnbg:light-dark(#FFF4E0,#3A2A14)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:'Bricolage Grotesque',Inter,sans-serif;font-weight:700;line-height:1.1;margin:0}
 a{color:var(--green)}
@@ -37,6 +38,7 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
 .lang{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:13px;font-weight:600}
 .lang button{border:0;min-height:36px;min-width:44px;padding:0 12px;background:var(--card);color:var(--mute)}
 .lang button[aria-pressed=true]{background:var(--green);color:var(--card)}
+.compte{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--greenbg);color:var(--ink);font-weight:600;font-size:14px}
 </style>
 <header>
   <div class="wrap">
@@ -54,6 +56,7 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
         <button type="button" id="btnFr" lang="fr" aria-pressed="true">FR</button>
         <button type="button" id="btnEn" lang="en" aria-pressed="false">EN</button>
       </div>
+      <button type="button" class="compte" id="btnCompte" data-t="login">Connexion</button>
     </nav>
   </div>
 </header>
@@ -152,6 +155,57 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
 .stats span{font-size:13px;color:var(--mute)}
 .note{font-size:13px;color:var(--mute);margin:0}
 </style>
+<style>
+.panneau{padding:20px;margin-bottom:28px;display:flex;flex-direction:column;gap:14px}
+.panneau label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--mute)}
+.panneau input[type=email],.panneau input[type=password],.panneau input[type=time],.panneau select{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.panneau input[type=range]{width:100%;accent-color:var(--green);min-height:32px}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--green);color:var(--card);font-weight:600;font-size:15px}
+.btn.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.ligne{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{font-size:14px;margin:0;min-height:1.2em}
+.msg.ok{color:var(--green)}.msg.ko{color:var(--warn)}
+.curseur b{color:var(--ink);font-size:16px}
+</style>
+<section class="wrap" id="connexion" hidden>
+  <form class="card panneau" id="formConnexion" style="max-width:460px">
+    <h2 style="font-size:24px" data-t="loginTitle">Connexion</h2>
+    <p class="note" data-t="loginHelp">Réservé au créateur de la ferme, pour modifier les réglages.</p>
+    <label><span data-t="email">E-mail</span><input type="email" id="email" autocomplete="username" required></label>
+    <label><span data-t="password">Mot de passe</span><input type="password" id="mdp" autocomplete="current-password" required></label>
+    <div class="ligne"><button class="btn" type="submit" data-t="loginBtn">Se connecter</button><button class="btn sec" type="button" id="btnAnnuler" data-t="cancel">Annuler</button></div>
+    <p class="msg" id="msgConnexion"></p>
+  </form>
+</section>
+
+<section class="wrap" id="reglages" hidden>
+  <div class="card panneau">
+    <div class="bar">
+      <h2 style="font-size:28px" data-t="settings">Réglages de la lampe</h2>
+      <div class="seg" role="group" aria-label="Mode" id="modes">
+        <button type="button" data-mode="auto" aria-pressed="true" data-t="modeAuto">Automatique</button>
+        <button type="button" data-mode="manuel" aria-pressed="false" data-t="modeManual">Manuel</button>
+      </div>
+    </div>
+    <div id="blocAuto" class="grille">
+      <label><span data-t="start">Allumage</span><input type="time" id="debut" value="07:00"></label>
+      <label><span data-t="end">Extinction</span><input type="time" id="fin" value="23:00"></label>
+      <label><span data-t="ramp">Lever et coucher du soleil</span>
+        <select id="transition"><option value="0">0 min</option><option value="10">10 min</option><option value="20">20 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></label>
+      <label class="curseur"><span><span data-t="white">Blanc</span> : <b id="vBlanc">100 %</b></span><input type="range" id="blanc" min="0" max="100" step="5" value="100"></label>
+      <label class="curseur"><span><span data-t="red">Rouge</span> : <b id="vRouge">100 %</b></span><input type="range" id="rouge" min="0" max="100" step="5" value="100"></label>
+    </div>
+    <div id="blocManuel" class="grille" hidden>
+      <label class="curseur"><span><span data-t="white">Blanc</span> : <b id="vMBlanc">100 %</b></span><input type="range" id="mBlanc" min="0" max="100" step="5" value="100"></label>
+      <label class="curseur"><span><span data-t="red">Rouge</span> : <b id="vMRouge">100 %</b></span><input type="range" id="mRouge" min="0" max="100" step="5" value="100"></label>
+      <div class="ligne"><button type="button" class="btn sec" id="btnEteint" data-t="allOff">Tout éteint</button><button type="button" class="btn sec" id="btnPlein" data-t="allOn">Plein</button></div>
+    </div>
+    <div class="ligne"><button type="button" class="btn" id="btnEnregistrer" data-t="save">Enregistrer</button><button type="button" class="btn sec" id="btnDeco" data-t="logout">Se déconnecter</button></div>
+    <p class="msg" id="msgReglages"></p>
+  </div>
+</section>
+
 <section class="wrap" id="courbes">
   <div class="card chartbox">
     <div class="bar">
@@ -277,7 +331,9 @@ const TXT = {
     lLamp: 'Lampe LED', lProbe: 'Sonde eau DS18B20', lLight: 'Lumière BH1750',
     photo: 'Photo du jour', photoAlt: 'Les plants de basilic vus par la caméra de la ferme', taken: 'Prise le ',
     journal: 'Derniers événements', evNone: 'Aucun événement pour l\'instant',
-    ev: {demarrage: () => 'La ferme a démarré', trop_haut: (n, v) => `${n} trop haute : ${v}`, trop_bas: (n, v) => `${n} trop basse : ${v}`, retour: (n, v) => `${n} revenue à la normale : ${v}`, panne: () => 'Un capteur ne répond plus', panne_fin: () => 'Tous les capteurs répondent à nouveau'},
+    login: 'Connexion', settingsNav: 'Réglages', loginTitle: 'Connexion', loginHelp: 'Réservé au créateur de la ferme, pour modifier les réglages.', email: 'E-mail', password: 'Mot de passe', loginBtn: 'Se connecter', cancel: 'Annuler', loginBad: 'E-mail ou mot de passe incorrect.', settings: 'Réglages de la lampe', modeAuto: 'Automatique', modeManual: 'Manuel', start: 'Allumage', end: 'Extinction', ramp: 'Lever et coucher du soleil', allOff: 'Tout éteint', allOn: 'Plein', save: 'Enregistrer', logout: 'Se déconnecter', saving: 'Enregistrement…', saved: 'Enregistré. La lampe se met à jour dans la minute.', notAllowed: 'Ce compte n\'a pas le droit de modifier les réglages.', badHours: 'L\'extinction doit être après l\'allumage.', netErr: 'Erreur réseau, réessaie.', manualOn: 'Mode manuel', 
+    lamp: 'Lampe', lampOff: 'Éteinte', lampNight: 'Nuit : rallumage à 7 h, plein jour de 7 h 30 à 22 h 30', lampNone: 'Pas encore pilotée', white: 'Blanc', red: 'Rouge',
+    ev: {demarrage: () => 'La ferme a démarré', trop_haut: (n, v) => `${n} trop haute : ${v}`, trop_bas: (n, v) => `${n} trop basse : ${v}`, retour: (n, v) => `${n} revenue à la normale : ${v}`, panne: () => 'Un capteur ne répond plus', panne_fin: () => 'Tous les capteurs répondent à nouveau', lampe_allumee: () => 'Lever du soleil : la lampe s\'allume', lampe_eteinte: () => 'Coucher du soleil : la lampe s\'éteint', reglages: () => 'Nouveaux réglages de la lampe appliqués'},
     evol: 'Évolution', note: 'La bande verte montre la zone idéale pour le basilic. Heures de Paris.',
     lead: 'Une mini ferme hydroponique sur un bureau d\'étudiant. Les racines baignent dans une eau nourrie et oxygénée, une lampe LED remplace le soleil, et des capteurs surveillent tout. Aujourd\'hui du basilic, demain d\'autres plantes, et peut-être de l\'aquaponie avec des poissons.',
     why: 'Pourquoi', whyP: 'L\'agriculture urbaine produit près des consommateurs, avec peu d\'eau et sans sol. Je voulais comprendre ce système de l\'intérieur, à petite échelle.',
@@ -297,8 +353,8 @@ const TXT = {
     min: 'Minimum', avg: 'Moyenne', max: 'Maximum', inZone: 'Temps dans la zone idéale', inLight: 'Temps en pleine lumière',
     empty: 'Pas encore de mesures sur cette période', ranges: ['24 h', '7 jours', '30 jours'],
     mets: {eau: 'Température de l\'eau', air: 'Température de l\'air', humidite: 'Humidité de l\'air', lux: 'Lumière reçue'},
-    materiel: [['ESP32 DevKitC','Le cerveau, avec le wifi'],['DS18B20','Température de l\'eau (sonde étanche)'],['DHT22','Température et humidité de l\'air'],['BH1750','Lumière reçue par les plants'],['DS3231','Horloge, garde l\'heure même sans courant'],['ESP32-CAM','Photo du jour, et bientôt un timelapse'],['MOSFET D4184','Commande de la pompe'],['Mini560','Convertit le 16 V de l\'alimentation en 5 V'],['Écran tactile 2,8"','Affichage sur place']],
-    etapes: [['Capteurs soudés et testés','Eau, air, humidité, lumière, horloge'],['Alertes Telegram','Résumé chaque heure, alerte si une valeur sort des limites'],['Mesures en ligne','Enregistrées toutes les 5 minutes, affichées ici'],['Photo du jour','La caméra publiera une photo par jour sur ce site'],['Semis du basilic','Puis le suivi de la croissance'],['Niveau d\'eau et pompe','Remplissage automatique'],['Aquaponie','Ajouter des poissons au système']]
+    materiel: [['ESP32 DevKitC','Le cerveau, avec le wifi'],['DS18B20','Température de l\'eau (sonde étanche)'],['DHT22','Température et humidité de l\'air'],['BH1750','Lumière reçue par les plants'],['DS3231','Horloge, garde l\'heure même sans courant'],['ESP32-CAM','Photo du jour, et bientôt un timelapse'],['Barre LED blanc + rouge','La lampe, modifiée pour être pilotée par l\'ESP32'],['MOSFET D4184','Commande de la pompe'],['Mini560','Convertit le 16 V de l\'alimentation en 5 V'],['Écran tactile 2,8"','Affichage sur place']],
+    etapes: [['Capteurs soudés et testés','Eau, air, humidité, lumière, horloge'],['Alertes Telegram','Résumé chaque heure, alerte si une valeur sort des limites'],['Mesures en ligne','Enregistrées toutes les 5 minutes, affichées ici'],['Lampe pilotée','Blanc et rouge réglables, lever et coucher du soleil en 30 min'],['Photo du jour','La caméra publiera une photo par jour sur ce site'],['Semis du basilic','Puis le suivi de la croissance'],['Niveau d\'eau et pompe','Remplissage automatique'],['Aquaponie','Ajouter des poissons au système']]
   },
   en: {
     navLive: 'Live', navCharts: 'Charts', navProject: 'The project',
@@ -308,7 +364,9 @@ const TXT = {
     lLamp: 'LED lamp', lProbe: 'DS18B20 water probe', lLight: 'BH1750 light',
     photo: 'Photo of the day', photoAlt: 'The basil plants seen by the farm camera', taken: 'Taken on ',
     journal: 'Recent events', evNone: 'No events yet',
-    ev: {demarrage: () => 'The farm started up', trop_haut: (n, v) => `${n} too high: ${v}`, trop_bas: (n, v) => `${n} too low: ${v}`, retour: (n, v) => `${n} back to normal: ${v}`, panne: () => 'A sensor stopped responding', panne_fin: () => 'All sensors responding again'},
+    login: 'Log in', settingsNav: 'Settings', loginTitle: 'Log in', loginHelp: 'For the farm\'s creator only, to change the settings.', email: 'Email', password: 'Password', loginBtn: 'Log in', cancel: 'Cancel', loginBad: 'Wrong email or password.', settings: 'Lamp settings', modeAuto: 'Automatic', modeManual: 'Manual', start: 'On at', end: 'Off at', ramp: 'Sunrise and sunset', allOff: 'All off', allOn: 'Full', save: 'Save', logout: 'Log out', saving: 'Saving…', saved: 'Saved. The lamp updates within a minute.', notAllowed: 'This account is not allowed to change the settings.', badHours: 'Off time must be after on time.', netErr: 'Network error, try again.', manualOn: 'Manual mode', 
+    lamp: 'Lamp', lampOff: 'Off', lampNight: 'Night: back on at 7 am, full light from 7:30 am to 10:30 pm', lampNone: 'Not controlled yet', white: 'White', red: 'Red',
+    ev: {demarrage: () => 'The farm started up', trop_haut: (n, v) => `${n} too high: ${v}`, trop_bas: (n, v) => `${n} too low: ${v}`, retour: (n, v) => `${n} back to normal: ${v}`, panne: () => 'A sensor stopped responding', panne_fin: () => 'All sensors responding again', lampe_allumee: () => 'Sunrise: the lamp turns on', lampe_eteinte: () => 'Sunset: the lamp turns off', reglages: () => 'New lamp settings applied'},
     evol: 'History', note: 'The green band shows the ideal range for basil. Paris time.',
     lead: 'A small hydroponic farm on a student\'s desk. The roots sit in fed, oxygenated water, an LED lamp stands in for the sun, and sensors keep an eye on everything. Basil today, other plants tomorrow, and maybe aquaponics with fish.',
     why: 'Why', whyP: 'Urban farming grows food close to the people who eat it, with little water and no soil. I wanted to understand this system from the inside, on a small scale.',
@@ -328,11 +386,11 @@ const TXT = {
     min: 'Minimum', avg: 'Average', max: 'Maximum', inZone: 'Time in the ideal range', inLight: 'Time in full light',
     empty: 'No readings for this period yet', ranges: ['24 h', '7 days', '30 days'],
     mets: {eau: 'Water temperature', air: 'Air temperature', humidite: 'Air humidity', lux: 'Light received'},
-    materiel: [['ESP32 DevKitC','The brain, with wifi'],['DS18B20','Water temperature (waterproof probe)'],['DHT22','Air temperature and humidity'],['BH1750','Light reaching the plants'],['DS3231','Clock, keeps time even without power'],['ESP32-CAM','Photo of the day, and soon a timelapse'],['MOSFET D4184','Switches the pump'],['Mini560','Turns the 16 V supply into 5 V'],['2.8" touchscreen','Display on site']],
-    etapes: [['Sensors soldered and tested','Water, air, humidity, light, clock'],['Telegram alerts','Hourly summary, alert when a value goes out of range'],['Readings online','Saved every 5 minutes, shown here'],['Photo of the day','The camera will post one photo a day on this site'],['Sowing the basil','Then tracking its growth'],['Water level and pump','Automatic refilling'],['Aquaponics','Adding fish to the system']]
+    materiel: [['ESP32 DevKitC','The brain, with wifi'],['DS18B20','Water temperature (waterproof probe)'],['DHT22','Air temperature and humidity'],['BH1750','Light reaching the plants'],['DS3231','Clock, keeps time even without power'],['ESP32-CAM','Photo of the day, and soon a timelapse'],['White + red LED bar','The lamp, modified so the ESP32 can drive it'],['MOSFET D4184','Switches the pump'],['Mini560','Turns the 16 V supply into 5 V'],['2.8" touchscreen','Display on site']],
+    etapes: [['Sensors soldered and tested','Water, air, humidity, light, clock'],['Telegram alerts','Hourly summary, alert when a value goes out of range'],['Readings online','Saved every 5 minutes, shown here'],['Lamp control','White and red set separately, 30-minute sunrise and sunset'],['Photo of the day','The camera will post one photo a day on this site'],['Sowing the basil','Then tracking its growth'],['Water level and pump','Automatic refilling'],['Aquaponics','Adding fish to the system']]
   }
 };
-const FAIT = [1, 1, 1, 0, 0, 0, 0];   // 1 = étape faite
+const FAIT = [1, 1, 1, 1, 0, 0, 0, 0];   // 1 = étape faite
 
 // Les 4 mesures : unité, zone idéale, limites physiques (au-delà = lecture fausse)
 const METS = {
@@ -372,13 +430,13 @@ function textes() {
 function changerLangue(l) {
   lang = l;
   try { localStorage.setItem('langue', l); } catch (e) {}
-  textes(); etat(); cartes(); boutons(); dessiner(); journal(); afficherPhoto();
+  textes(); etat(); cartes(); boutons(); dessiner(); journal(); afficherPhoto(); majCompte();
 }
 
 // Enlève les valeurs impossibles (capteur qui a mal lu)
 function nettoyer(rows) {
   return rows.map(r => {
-    const o = {t: new Date(r.created_at)};
+    const o = {t: new Date(r.created_at), blanc: r.blanc, rouge: r.rouge};
     for (const k in METS) {
       const v = r[k], [a, b] = METS[k].ok;
       o[k] = (typeof v === 'number' && v >= a && v <= b) ? v : null;
@@ -392,7 +450,7 @@ async function charger(jours) {
   const depuis = new Date(Date.now() - jours * 864e5).toISOString();
   let tout = [], offset = 0;
   while (true) {
-    const url = `${SUPABASE_URL}/rest/v1/mesures?select=created_at,eau,air,humidite,lux&created_at=gte.${depuis}&order=created_at.asc&limit=1000&offset=${offset}`;
+    const url = `${SUPABASE_URL}/rest/v1/mesures?select=created_at,eau,air,humidite,lux,blanc,rouge&created_at=gte.${depuis}&order=created_at.asc&limit=1000&offset=${offset}`;
     const r = await fetch(url, {headers: {apikey: SUPABASE_CLE}});
     if (!r.ok) throw new Error('erreur ' + r.status + ' ' + (await r.text()).slice(0, 160));
     const lot = await r.json();
@@ -410,7 +468,7 @@ function exemple() {
     const t = new Date(now - i * 3e5), h = t.getHours() + t.getMinutes() / 60;
     const jour = h >= 7 && h < 23, s = Math.sin((h - 9) / 24 * 2 * Math.PI);
     rows.push({t, eau: 20.5 + 1.1 * s + 0.1 * Math.sin(i / 9), air: 22 + 2 * s + 0.3 * Math.sin(i / 7),
-      humidite: 52 - 7 * s + 1.5 * Math.sin(i / 11), lux: jour ? 16000 + 2500 * Math.sin(i / 13) : 40});
+      humidite: 52 - 7 * s + 1.5 * Math.sin(i / 11), lux: jour ? 16000 + 2500 * Math.sin(i / 13) : 40, blanc: jour ? 100 : 0, rouge: jour ? 100 : 0});
   }
   return rows;
 }
@@ -444,7 +502,7 @@ function evenementsExemple() {
   const h = n => ({t: new Date(Date.now() - n * 36e5)});
   return [{...h(2), type: 'retour', mesure: 'eau', valeur: 25.9}, {...h(2.1), type: 'trop_haut', mesure: 'eau', valeur: 26.4}, {...h(30), type: 'demarrage'}];
 }
-const COUL_EV = {demarrage: '#23628A', trop_haut: '#C9861A', trop_bas: '#C9861A', panne: '#B3261E', retour: '#2E8B4A', panne_fin: '#2E8B4A'};
+const COUL_EV = {reglages: '#2E6B3E', lampe_allumee: '#C9861A', lampe_eteinte: '#56645A', demarrage: '#23628A', trop_haut: '#C9861A', trop_bas: '#C9861A', panne: '#B3261E', retour: '#2E8B4A', panne_fin: '#2E8B4A'};
 function journal() {
   if (!evenements) return;
   $('journal').hidden = false;
@@ -482,7 +540,95 @@ function cartes() {
       else { txt = t.inside; cls = 'ok'; }
     }
     return `<div class="card"><span class="lab">${t.mets[k]}</span><span class="val num" style="color:${k === 'eau' ? 'var(--water)' : k === 'lux' ? 'var(--sun)' : 'var(--ink)'}">${esc(fmt(v, m))} <small style="font-size:22px">${m.unite}</small></span><span class="zone ${cls}">${txt}</span></div>`;
-  }).join('');
+  }).join('') + carteLampe(der);
+}
+
+// ===== Réglages de la lampe (lecture publique, modification par Nathan seulement) =====
+let reg = null;          // réglages actuels, lus dans la table "reglages"
+let session = null;      // connexion de Nathan
+try { session = JSON.parse(localStorage.getItem('session') || 'null'); } catch (e) {}
+const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const enMin = v => { const [h, m] = v.split(':').map(Number); return h * 60 + m; };
+function nuitTexte() {
+  const d = new Date(2000, 0, 1, Math.floor(reg.debut / 60), reg.debut % 60);
+  const h = d.toLocaleTimeString(LOC(), {hour: '2-digit', minute: '2-digit'});
+  return lang === 'fr' ? `Nuit : rallumage à ${h}` : `Night: back on at ${h}`;
+}
+async function chargerReglages() {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/reglages?id=eq.1&select=*`, {headers: {apikey: SUPABASE_CLE}});
+  if (!r.ok) throw new Error('erreur ' + r.status);
+  const l = await r.json();
+  return l[0] || null;
+}
+function garderSession(s) {
+  session = s;
+  try { s ? localStorage.setItem('session', JSON.stringify(s)) : localStorage.removeItem('session'); } catch (e) {}
+  majCompte();
+}
+async function authentifier(corps, type) {
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${type}`, {method: 'POST', headers: {apikey: SUPABASE_CLE, 'Content-Type': 'application/json'}, body: JSON.stringify(corps)});
+  if (!r.ok) return null;
+  const j = await r.json();
+  return {access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || (Date.now() / 1000 + j.expires_in)};
+}
+// Donne un jeton valable, en le renouvelant si besoin
+async function jeton() {
+  if (!session) return null;
+  if (session.expires_at * 1000 > Date.now() + 60000) return session.access_token;
+  const s = await authentifier({refresh_token: session.refresh_token}, 'refresh_token');
+  garderSession(s);
+  return s ? s.access_token : null;
+}
+function majCompte() {
+  $('btnCompte').textContent = session ? T().settingsNav : T().login;
+  $('reglages').hidden = !session;
+  if (session) remplirReglages();
+}
+function modeChoisi() { return $('modes').querySelector('[aria-pressed=true]').dataset.mode; }
+function choisirMode(m) {
+  $('modes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  $('blocAuto').hidden = m !== 'auto';
+  $('blocManuel').hidden = m !== 'manuel';
+}
+function afficherCurseurs() {
+  [['blanc', 'vBlanc'], ['rouge', 'vRouge'], ['mBlanc', 'vMBlanc'], ['mRouge', 'vMRouge']].forEach(([i, v]) => $(v).textContent = $(i).value + ' %');
+}
+function remplirReglages() {
+  if (!reg) return;
+  choisirMode(reg.mode);
+  $('debut').value = hhmm(reg.debut);
+  $('fin').value = hhmm(reg.fin % 1440);
+  $('transition').value = String(reg.transition);
+  $('blanc').value = reg.blanc; $('rouge').value = reg.rouge;
+  $('mBlanc').value = reg.manuel_blanc; $('mRouge').value = reg.manuel_rouge;
+  afficherCurseurs();
+}
+function message(id, txt, ok) { const e = $(id); e.textContent = txt; e.className = 'msg ' + (ok ? 'ok' : 'ko'); }
+async function enregistrer() {
+  const fin = $('fin').value === '00:00' ? 1440 : enMin($('fin').value), debut = enMin($('debut').value);
+  if (fin <= debut) return message('msgReglages', T().badHours, false);
+  const corps = {mode: modeChoisi(), debut, fin, transition: +$('transition').value, blanc: +$('blanc').value, rouge: +$('rouge').value, manuel_blanc: +$('mBlanc').value, manuel_rouge: +$('mRouge').value};
+  message('msgReglages', T().saving, true);
+  try {
+    const tok = await jeton();
+    if (!tok) { message('msgReglages', T().loginBad, false); return; }
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/reglages?id=eq.1`, {method: 'PATCH', headers: {apikey: SUPABASE_CLE, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', Prefer: 'return=representation'}, body: JSON.stringify(corps)});
+    const l = r.ok ? await r.json() : [];
+    if (!l.length) { message('msgReglages', T().notAllowed, false); return; }
+    reg = l[0];
+    message('msgReglages', T().saved, true);
+    cartes();
+  } catch (e) { message('msgReglages', T().netErr, false); }
+}
+
+// La carte de la lampe : blanc et rouge pilotés par l'ESP32
+function carteLampe(der) {
+  const t = T(), b = der.blanc, r = der.rouge;
+  let val, txt, cls = '';
+  if (b == null || r == null) { val = '–'; txt = t.lampNone; }
+  else if (b === 0 && r === 0) { val = t.lampOff; txt = reg ? nuitTexte() : t.lampNight; }
+  else { val = Math.max(b, r) + ' <small style="font-size:22px">%</small>'; txt = `${reg && reg.mode === 'manuel' ? t.manualOn + ' · ' : ''}${t.white} ${b} % · ${t.red} ${r} %`; cls = 'ok'; }
+  return `<div class="card"><span class="lab">${t.lamp}</span><span class="val num" style="color:var(--sun)">${val}</span><span class="zone ${cls}">${esc(txt)}</span></div>`;
 }
 
 function boutons() {
@@ -572,6 +718,27 @@ function survol(e) {
 }
 function quitter() { $('tip').style.display = 'none'; const c = $('curseur'); if (c) c.style.display = 'none'; }
 
+$('btnCompte').addEventListener('click', () => {
+  if (session) { $('reglages').scrollIntoView(); return; }
+  $('connexion').hidden = false; $('email').focus();
+});
+$('btnAnnuler').addEventListener('click', () => { $('connexion').hidden = true; });
+$('formConnexion').addEventListener('submit', async e => {
+  e.preventDefault();
+  message('msgConnexion', '…', true);
+  const s = await authentifier({email: $('email').value.trim(), password: $('mdp').value}, 'password').catch(() => null);
+  $('mdp').value = '';
+  if (!s) { message('msgConnexion', T().loginBad, false); return; }
+  $('connexion').hidden = true; message('msgConnexion', '', true);
+  garderSession(s);
+  $('reglages').scrollIntoView();
+});
+$('btnDeco').addEventListener('click', () => garderSession(null));
+$('modes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choisirMode(b.dataset.mode); });
+['blanc', 'rouge', 'mBlanc', 'mRouge'].forEach(i => $(i).addEventListener('input', afficherCurseurs));
+$('btnEteint').addEventListener('click', () => { $('mBlanc').value = 0; $('mRouge').value = 0; afficherCurseurs(); });
+$('btnPlein').addEventListener('click', () => { $('mBlanc').value = 100; $('mRouge').value = 100; afficherCurseurs(); });
+$('btnEnregistrer').addEventListener('click', enregistrer);
 $('btnFr').addEventListener('click', () => changerLangue('fr'));
 $('btnEn').addEventListener('click', () => changerLangue('en'));
 $('ranges').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; range = b.dataset.r; boutons(); dessiner(); });
@@ -612,6 +779,8 @@ async function demarrer() {
   journal();
   try { photo = demo ? null : await chargerPhoto(); } catch (e) { photo = null; }
   afficherPhoto();
+  try { reg = demo ? null : await chargerReglages(); } catch (e) { reg = null; }
+  cartes(); majCompte();
 }
 demarrer();
 // Rafraîchit les valeurs toutes les minutes
