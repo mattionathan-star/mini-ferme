@@ -4,174 +4,215 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mini Ferme Connectée</title>
-<meta name="claude:search" content="Site de suivi en direct d'une mini ferme hydroponique connectée : température de l'eau et de l'air, humidité et lumière, mesurées par un ESP32 toutes les 5 minutes. On y voit les valeurs actuelles, des courbes sur 24 heures, 7 jours ou 30 jours, et la présentation du projet. Style tableau de bord vert et clair, avec une illustration de l'aquarium.">
-<meta name="description" content="Une mini ferme hydroponique connectée : les mesures en direct, les courbes et l'histoire du projet.">
+<meta name="claude:search" content="Carnet de bord en ligne d'une mini ferme hydroponique : du basilic dans un ancien aquarium, piloté par un ESP32. On y suit en direct la température de l'eau et de l'air, l'humidité, la lumière et la lampe, avec des jauges, des courbes, les photos et un journal. Style cahier d'écolier à grands carreaux, écriture à la main et aquarelle.">
+<meta name="description" content="Le carnet de bord en direct d'une mini ferme hydroponique : mesures, lampe, photos et histoire du projet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Nunito:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F2F4EC,#121813);--card:light-dark(#FFFFFF,#1A221C);--line:light-dark(#DCE3D3,#2C3A2F);--soft:light-dark(#E6EBDF,#243026);--ink:light-dark(#1C2A21,#E6EDE3);--mute:light-dark(#56645A,#A3B1A6);--green:light-dark(#2E6B3E,#7CC48E);--greenbg:light-dark(#E3EEDC,#203626);--water:light-dark(#23628A,#7DB8DE);--sun:light-dark(#8A4F05,#E7B05A);--warn:light-dark(#9A4A06,#F0A35E);--warnbg:light-dark(#FFF4E0,#3A2A14)}
+:root{color-scheme:light dark;--papier:light-dark(#F7F8F3,#1B2130);--ligne:light-dark(#CAD5EE,#2B3550);--fin:light-dark(#E4E9F5,#222A3E);--marge:light-dark(#E8A1A8,#7A3D4A);--encre:light-dark(#1F3A8F,#A9BEFF);--graphite:light-dark(#2B2D2F,#E3E6EE);--doux:light-dark(#5F656B,#9AA3B5);--basilic:light-dark(#4E8F3A,#7FC468);--led:light-dark(#D9434A,#FF7A7F);--fluo:light-dark(#FFE86B,#6B5F1C);--carte:light-dark(#FFFFFD,#232B3D);--ombre:light-dark(rgba(31,58,143,.16),rgba(0,0,0,.45))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:'Bricolage Grotesque',Inter,sans-serif;font-weight:700;line-height:1.1;margin:0}
-a{color:var(--green)}
-.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
-.num{font-variant-numeric:tabular-nums}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:500}
+body{margin:0;color:var(--graphite);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;background-color:var(--papier);background-image:linear-gradient(90deg,transparent 54px,var(--marge) 54px,var(--marge) 56px,transparent 56px),repeating-linear-gradient(0deg,var(--ligne) 0 1px,transparent 1px 32px),repeating-linear-gradient(0deg,var(--fin) 0 1px,transparent 1px 8px),repeating-linear-gradient(90deg,var(--fin) 0 1px,transparent 1px 32px)}
+h1,h2,h3{font-family:Kalam,'Comic Neue',cursive;color:var(--encre);font-weight:700;line-height:1.05;margin:0}
+a{color:var(--encre)}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:3px solid var(--green);outline-offset:2px}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--encre);outline-offset:3px}
+.page{max-width:1120px;margin:0 auto;padding:0 20px 0 76px}
+.note{background:var(--carte);border-radius:3px;box-shadow:4px 5px 0 var(--ombre);position:relative}
+.scotch::before{content:"";position:absolute;top:-12px;left:50%;width:92px;height:24px;transform:translateX(-50%) rotate(-3deg);background:light-dark(rgba(255,232,107,.55),rgba(255,232,107,.25))}
+.petit{font-size:14px;color:var(--doux)}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+@media (max-width:640px){body{background-image:linear-gradient(90deg,transparent 22px,var(--marge) 22px,var(--marge) 24px,transparent 24px),repeating-linear-gradient(0deg,var(--ligne) 0 1px,transparent 1px 32px),repeating-linear-gradient(0deg,var(--fin) 0 1px,transparent 1px 8px),repeating-linear-gradient(90deg,var(--fin) 0 1px,transparent 1px 32px)}.page{padding:0 14px 0 36px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="crayon"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="b"/><feDisplacementMap in="SourceGraphic" in2="b" scale="3.5"/></filter>
+  <filter id="aquarelle"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="8" result="b"/><feDisplacementMap in="SourceGraphic" in2="b" scale="9" result="d"/><feGaussianBlur in="d" stdDeviation="0.6"/></filter>
+</svg>
+
 <style>
-header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px}
-.links{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px}
-.links a{color:var(--mute);text-decoration:none;padding:6px 0}
-.links a:hover{color:var(--ink)}
-.lang{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:13px;font-weight:600}
-.lang button{border:0;min-height:36px;min-width:44px;padding:0 12px;background:var(--card);color:var(--mute)}
-.lang button[aria-pressed=true]{background:var(--green);color:var(--card)}
-.compte{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--greenbg);color:var(--ink);font-weight:600;font-size:14px}
+header{padding:18px 0 6px}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:Kalam,cursive;font-weight:700;font-size:24px;color:var(--encre)}
+.liens{display:flex;flex-wrap:wrap;gap:2px 18px;font-family:Kalam,cursive;font-size:19px}
+.liens a{text-decoration:none;color:var(--graphite);padding:4px 0}
+.liens a:hover{text-decoration:underline wavy var(--basilic) 1.5px;text-underline-offset:5px}
+.outils{margin-left:auto;display:flex;gap:10px;align-items:center}
+.langue{display:flex;border:2px solid var(--encre);border-radius:20px 14px 18px 12px;overflow:hidden;font-weight:700;font-size:14px}
+.langue button{border:0;min-height:40px;min-width:44px;background:transparent;color:var(--encre)}
+.langue button[aria-pressed=true]{background:var(--encre);color:var(--papier)}
+.compte{min-height:42px;padding:0 16px;border:2px solid var(--encre);border-radius:14px 20px 12px 18px;background:var(--carte);font-weight:700;font-size:15px;color:var(--encre);box-shadow:3px 3px 0 var(--ombre)}
 </style>
-<header>
-  <div class="wrap">
-    <nav>
-      <a class="logo" href="#">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--green)" aria-hidden="true"><path d="M12 21V11"/><path d="M12 11C12 6 8 4 4 4c0 5 3 7 8 7Z"/><path d="M12 13c0-4 3-6 8-6 0 4-3 6-8 6Z"/></svg>
-        Mini Ferme Connectée
-      </a>
-      <div class="links">
-        <a href="#direct" data-t="navLive">En direct</a>
-        <a href="#courbes" data-t="navCharts">Courbes</a>
-        <a href="#projet" data-t="navProject">Le projet</a>
-      </div>
-      <div class="lang" role="group" aria-label="Langue / Language">
+<header class="page">
+  <nav>
+    <a class="logo" href="#">
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true" style="filter:url(#crayon)"><path d="M20 36V18" stroke="#2F6B2A" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M20 20C20 11 13 7 6 7c0 9 6 13 14 13Z" fill="#7DBB63" stroke="#2F6B2A" stroke-width="2"/><path d="M20 23c0-7 5-11 13-11 0 7-5 11-13 11Z" fill="#9BD07F" stroke="#2F6B2A" stroke-width="2"/></svg>
+      Mini Ferme Connectée
+    </a>
+    <div class="liens">
+      <a href="#direct" data-t="navLive">En direct</a>
+      <a href="#photo" data-t="navPhotos">Photos</a>
+      <a href="#courbes" data-t="navCharts">Courbes</a>
+      <a href="#projet" data-t="navProject">Le projet</a>
+    </div>
+    <div class="outils">
+      <div class="langue" role="group" aria-label="Langue / Language">
         <button type="button" id="btnFr" lang="fr" aria-pressed="true">FR</button>
         <button type="button" id="btnEn" lang="en" aria-pressed="false">EN</button>
       </div>
       <button type="button" class="compte" id="btnCompte" data-t="login">Connexion</button>
-    </nav>
-  </div>
+    </div>
+  </nav>
 </header>
 
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;padding-block:36px 28px}
-.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.05;text-wrap:balance}
-.hero p{margin:14px 0 18px;font-size:18px;color:var(--mute);max-width:34em}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.dot{width:9px;height:9px;border-radius:50%;background:#9AA59C}
-.demo{margin-top:14px;padding:8px 12px;border-radius:8px;background:var(--warnbg);color:var(--warn);font-size:13px;display:none}
-.illu{width:100%;height:auto;display:block}
-.illu text{font:500 13px Inter,sans-serif;fill:var(--ink)}
-@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center;padding:26px 0 34px}
+.hero h1{font-size:clamp(40px,6vw,64px);transform:rotate(-1.2deg);transform-origin:left}
+.hero .intro{font-size:19px;max-width:30em;margin:18px 0 20px}
+.surligne{background:linear-gradient(transparent 55%,var(--fluo) 55% 92%,transparent 92%);padding:0 3px}
+.etat{display:inline-flex;align-items:center;gap:10px;font-family:Kalam,cursive;font-size:20px;color:var(--encre)}
+.point{flex:none;width:12px;height:12px;border-radius:50%;background:#9AA59C}
+.point.vivant{background:#3C9A4A;animation:battement 2.4s ease-in-out infinite}
+@keyframes battement{50%{box-shadow:0 0 0 8px rgba(60,154,74,.18)}}
+.reveil{margin-top:16px;font-size:15px;color:var(--doux);display:flex;flex-wrap:wrap;gap:4px 16px}
+.reveil span::before{content:"○ "}
+.reveil span.ok::before{content:"✓ ";color:var(--basilic);font-weight:700}
+.demo{margin-top:14px;padding:8px 12px;background:var(--fluo);color:var(--graphite);font-size:14px;transform:rotate(-.6deg);display:inline-block}
+.scene{position:relative}
+.scene svg{width:100%;height:auto;display:block}
+.bulle-lampe{position:absolute;right:2%;top:-2%;padding:10px 16px 10px;transform:rotate(2deg);font-family:Kalam,cursive;font-size:18px;line-height:1.2;color:var(--encre);max-width:58%}
+.bulle-lampe b{font-size:34px;display:block}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.bulle-lampe{position:static;display:inline-block;margin-top:-6px;max-width:none}}
 </style>
 <main>
-<section class="wrap hero">
+<section class="page hero">
   <div>
-    <h1 data-t="h1">Du basilic dans un ancien aquarium, qui donne ses nouvelles en direct</h1>
-    <p data-t="intro">Une mini ferme hydroponique pilotée par un ESP32. Ses capteurs mesurent l'eau, l'air et la lumière toutes les 5 minutes, et tout arrive ici.</p>
-    <div class="chips">
-      <span class="pill" id="etat"><span class="dot" id="etatDot"></span><span id="etatTxt">Connexion…</span></span>
-      <span class="pill" data-t="every5">Une mesure toutes les 5 min</span>
-      <span class="pill" data-t="sowing">Semis : bientôt</span>
+    <h1 data-t="h1">Du basilic dans un vieil aquarium, qui donne ses nouvelles</h1>
+    <p class="intro" id="intro"></p>
+    <div class="etat"><span class="point" id="etatPoint"></span><span id="etatTxt">…</span></div>
+    <div class="reveil" id="reveil" aria-live="polite">
+      <span id="r1" data-t="rMes">les mesures</span><span id="r2" data-t="rPhotos">les photos</span><span id="r3" data-t="rJournal">le journal</span><span id="r4" data-t="rLampe">la lampe</span>
     </div>
-    <div class="demo" id="demo"></div>
+    <div class="demo" id="demo" hidden></div>
   </div>
-  <svg class="illu" viewBox="0 0 520 400" role="img" aria-label="Illustration de la ferme : un aquarium avec quatre plants de basilic, une lampe au-dessus et les capteurs">
-    <defs>
-      <linearGradient id="eauG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DB8DE" stop-opacity=".55"/><stop offset="1" stop-color="#23628A" stop-opacity=".75"/></linearGradient>
-      <linearGradient id="lumG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D98A" stop-opacity=".55"/><stop offset="1" stop-color="#F6D98A" stop-opacity="0"/></linearGradient>
-    </defs>
-    <!-- lampe -->
-    <rect x="110" y="20" width="300" height="16" rx="8" fill="#3B4A40"/>
-    <line x1="130" y1="36" x2="130" y2="44" stroke="#3B4A40" stroke-width="3"/><line x1="390" y1="36" x2="390" y2="44" stroke="#3B4A40" stroke-width="3"/>
-    <polygon points="120,36 400,36 460,200 60,200" fill="url(#lumG)"/>
-    <text x="420" y="32" data-t="lLamp">Lampe LED</text>
-    <!-- plants -->
-    <g id="plants"></g>
-    <!-- couvercle -->
-    <rect x="70" y="196" width="380" height="14" rx="4" fill="#2E6B3E"/>
-    <!-- aquarium -->
-    <rect x="80" y="210" width="360" height="160" rx="6" fill="url(#eauG)" stroke="#6E8A75" stroke-width="3"/>
-    <rect x="80" y="210" width="360" height="12" fill="#ffffff" fill-opacity=".25"/>
-    <g id="racines" stroke="#E8DDB5" stroke-width="2" fill="none" stroke-linecap="round"></g>
-    <g id="bulles" fill="#ffffff" fill-opacity=".7"></g>
-    <!-- sonde eau -->
-    <line x1="420" y1="180" x2="420" y2="330" stroke="#1C2A21" stroke-width="3"/>
-    <rect x="415" y="318" width="10" height="26" rx="4" fill="#B8C0C4" stroke="#1C2A21"/>
-    <text x="300" y="394" data-t="lProbe">Sonde eau DS18B20</text>
-    <!-- boîtier ESP32 -->
-    <rect x="452" y="230" width="58" height="80" rx="8" fill="#1C2A21"/>
-    <rect x="462" y="244" width="38" height="24" rx="3" fill="#2E6B3E"/>
-    <circle cx="481" cy="290" r="5" fill="#7CC48E"/>
-    <text x="456" y="328">ESP32</text>
-    <!-- capteurs air et lumière -->
-    <rect x="16" y="120" width="34" height="46" rx="5" fill="#F2F4EC" stroke="#1C2A21" stroke-width="2"/>
-    <g stroke="#1C2A21" stroke-width="1.5"><line x1="22" y1="130" x2="44" y2="130"/><line x1="22" y1="138" x2="44" y2="138"/><line x1="22" y1="146" x2="44" y2="146"/><line x1="22" y1="154" x2="44" y2="154"/></g>
-    <text x="8" y="186">Air DHT22</text>
-    <rect x="222" y="58" width="76" height="20" rx="4" fill="#23628A"/><circle cx="260" cy="68" r="5" fill="#F2F4EC"/>
-    <text x="306" y="73" data-t="lLight">Lumière BH1750</text>
-  </svg>
+  <div class="scene">
+    <svg viewBox="0 0 560 430" role="img" aria-label="Dessin de la ferme : un aquarium avec quatre plants de basilic, une lampe au-dessus et les capteurs">
+      <defs>
+        <linearGradient id="gEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9CCBEB" stop-opacity=".55"/><stop offset="1" stop-color="#2F78B5" stop-opacity=".75"/></linearGradient>
+        <radialGradient id="gHalo" cx=".5" cy="0" r="1"><stop offset="0" id="haloC1" stop-color="#FFF1C9" stop-opacity=".95"/><stop offset=".7" id="haloC2" stop-color="#FFF1C9" stop-opacity=".25"/><stop offset="1" stop-color="#FFF1C9" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect id="nuit" x="0" y="0" width="560" height="430" rx="18" fill="#1B2650" opacity="0" style="transition:opacity 1.2s"/>
+      <g id="etoiles" opacity="0" style="transition:opacity 1.2s" fill="#FFF6C8"><circle cx="60" cy="40" r="2"/><circle cx="110" cy="80" r="1.5"/><circle cx="470" cy="60" r="2"/><circle cx="520" cy="120" r="1.5"/><circle cx="40" cy="150" r="1.5"/><path d="M500 30a22 22 0 1 0 22 30 18 18 0 1 1-22-30Z"/></g>
+      <polygon id="cone" points="150,50 410,50 500,232 60,232" fill="url(#gHalo)" opacity=".8" style="transition:opacity .8s" filter="url(#aquarelle)"/>
+      <g filter="url(#crayon)">
+        <rect x="130" y="30" width="300" height="20" rx="9" fill="#3A4347" stroke="#1E2427" stroke-width="2"/>
+        <rect id="barreLed" x="142" y="45" width="276" height="7" rx="3" fill="#FFF1C9" style="transition:fill .8s"/>
+        <line x1="150" y1="18" x2="150" y2="30" stroke="#1E2427" stroke-width="3"/><line x1="410" y1="18" x2="410" y2="30" stroke="#1E2427" stroke-width="3"/>
+      </g>
+      <g id="plantes"></g>
+      <g filter="url(#crayon)">
+        <rect x="84" y="226" width="392" height="16" rx="4" fill="#3F7F35" stroke="#24521F" stroke-width="2"/>
+        <rect x="96" y="242" width="368" height="168" rx="8" fill="url(#gEau)" stroke="#5E7F8F" stroke-width="3"/>
+      </g>
+      <g id="racines" stroke="#E7DAAE" stroke-width="2.2" fill="none" stroke-linecap="round" filter="url(#crayon)"></g>
+      <g id="bulles" fill="#fff" fill-opacity=".75"></g>
+      <g filter="url(#crayon)" font-family="Kalam, cursive" font-size="17" fill="#1F3A8F">
+        <line x1="448" y1="196" x2="448" y2="362" stroke="#2B2D2F" stroke-width="3"/>
+        <rect x="442" y="350" width="12" height="30" rx="5" fill="#C4CBCF" stroke="#2B2D2F" stroke-width="2"/>
+        <text x="470" y="408" data-t="lProbe">sonde de l'eau</text>
+        <rect x="16" y="142" width="38" height="52" rx="6" fill="#F2F3EE" stroke="#2B2D2F" stroke-width="2"/>
+        <g stroke="#2B2D2F" stroke-width="1.6"><line x1="23" y1="153" x2="47" y2="153"/><line x1="23" y1="162" x2="47" y2="162"/><line x1="23" y1="171" x2="47" y2="171"/><line x1="23" y1="180" x2="47" y2="180"/></g>
+        <text x="8" y="216" data-t="lAir">air et humidité</text>
+        <rect x="250" y="64" width="64" height="18" rx="4" fill="#2F78B5"/><circle cx="282" cy="73" r="5" fill="#F7F8F3"/>
+        <text x="326" y="80" data-t="lLight">capteur de lumière</text>
+      </g>
+    </svg>
+    <div class="bulle-lampe note" id="bulleLampe" hidden><span id="lampeTitre"></span><b id="lampePct"></b><span id="lampeDetail" class="petit"></span></div>
+  </div>
 </section>
 
 <style>
-.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;padding-bottom:28px}
-.live .card{padding:18px;display:flex;flex-direction:column;gap:4px}
-.lab{font-size:14px;color:var(--mute);font-weight:600}
-.val{font-family:'Bricolage Grotesque',sans-serif;font-size:40px;font-weight:700;line-height:1.1}
-.zone{font-size:14px;font-weight:500;color:var(--mute)}
-.zone.ok{color:var(--green)}.zone.ko{color:var(--warn)}
-.maj{font-size:13px;color:var(--mute);padding-bottom:6px}
+.titre{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:18px}
+.titre h2{font-size:clamp(32px,4.4vw,44px)}
+.jauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:26px 30px;padding-bottom:40px}
+.jauge{padding:18px 20px 16px}
+.jauge:nth-child(odd){transform:rotate(-.5deg)}.jauge:nth-child(even){transform:rotate(.45deg)}
+.jauge .haut{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.jauge h3{font-size:26px}
+.jauge .val{font-family:Kalam,cursive;font-weight:700;font-size:44px;line-height:1;color:var(--graphite);font-variant-numeric:tabular-nums}
+.jauge .val small{font-size:22px;margin-left:4px}
+.piste{position:relative;height:22px;margin:14px 0 6px;border:2px solid var(--graphite);border-radius:12px 9px 11px 8px;filter:url(#crayon);background:light-dark(#fff,#1E2536);overflow:hidden}
+.piste .ideal{position:absolute;top:0;bottom:0;background:var(--fluo);opacity:.85}
+.piste .rempli{position:absolute;left:0;top:3px;bottom:3px;border-radius:8px 5px 6px 8px;transition:width 1.2s cubic-bezier(.3,.7,.2,1);opacity:.8}
+.graduation{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--doux)}
+.verdict{font-family:Kalam,cursive;font-size:20px;margin:6px 0 0;color:var(--doux)}
+.verdict.ok{color:var(--basilic)}.verdict.ko{color:var(--led)}
+.maj{font-size:15px;color:var(--doux)}
 </style>
-<section class="wrap" id="direct" aria-label="Mesures actuelles">
-  <h2 style="font-size:28px;margin-bottom:6px" data-t="navLive">En direct</h2>
-  <p class="maj" id="maj">Chargement des mesures…</p>
-  <div class="live" id="live"></div>
+<section class="page" id="direct">
+  <div class="titre"><h2 data-t="navLive">En direct</h2><span class="maj" id="maj"></span></div>
+  <div class="jauges" id="jauges"></div>
 </section>
 
 <style>
-.chartbox{padding:20px;display:flex;flex-direction:column;gap:14px;margin-bottom:28px}
-.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-.seg{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:999px}
-.seg button{border:0;min-height:40px;padding:0 16px;border-radius:999px;background:transparent;color:var(--mute);font-weight:500;font-size:14px}
-.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.mets{display:flex;flex-wrap:wrap;gap:8px}
-.mets button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:14px;font-weight:500}
-.mets button[aria-pressed=true]{border-color:var(--green);background:var(--greenbg);color:var(--ink);font-weight:600}
-.plot{position:relative}
-#chart{width:100%;height:300px;display:block;touch-action:pan-y}
-#chart text{font:12px Inter,sans-serif;fill:var(--mute)}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:13px;white-space:nowrap;display:none;transform:translate(-50%,-110%)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.stats div{background:var(--bg);border-radius:10px;padding:10px 14px}
-.stats b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:24px}
-.stats span{font-size:13px;color:var(--mute)}
-.note{font-size:13px;color:var(--mute);margin:0}
+.duo{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:34px;align-items:start;padding-bottom:44px}
+.polaroid{background:var(--carte);padding:14px 14px 10px;box-shadow:4px 6px 0 var(--ombre);transform:rotate(-1.3deg)}
+.polaroid img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:light-dark(#E7EAE0,#2A3245)}
+.polaroid .legende{font-family:Kalam,cursive;font-size:19px;color:var(--encre);margin-top:8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vide{aspect-ratio:4/3;display:grid;place-items:center;text-align:center;font-family:Kalam,cursive;font-size:22px;color:var(--doux);padding:20px;background:light-dark(#EEF0E8,#262E40)}
+.galerie{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 2px 6px}
+.galerie button{flex:0 0 82px;scroll-snap-align:start;border:0;padding:4px 4px 2px;background:var(--carte);box-shadow:2px 3px 0 var(--ombre)}
+.galerie button[aria-current=true]{outline:3px solid var(--basilic)}
+.galerie img{width:100%;height:56px;object-fit:cover;display:block}
+.galerie span{font-size:12px;color:var(--doux)}
+.lecture{margin-top:10px;min-height:44px;padding:0 18px;border:2px solid var(--encre);border-radius:16px 12px 18px 10px;background:transparent;font-family:Kalam,cursive;font-size:19px;color:var(--encre)}
+.savais{background:light-dark(#FFF3A6,#4A4320);padding:24px 22px 16px;transform:rotate(1.6deg);box-shadow:4px 6px 0 var(--ombre);margin-top:56px}
+.savais h3{font-size:28px;margin-bottom:8px}
+.savais p{font-family:Kalam,cursive;font-size:21px;line-height:1.35;margin:0 0 12px;color:var(--graphite);min-height:5.4em}
+.savais button{border:0;background:transparent;font-family:Kalam,cursive;font-size:19px;color:var(--encre);text-decoration:underline wavy;text-underline-offset:5px;min-height:44px;padding:0}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}.savais{margin-top:0}}
 </style>
+<section class="page duo" id="photo">
+  <div>
+    <div class="titre"><h2 data-t="photo">Les photos</h2></div>
+    <div class="polaroid">
+      <a id="photoLien" href="#" target="_blank" rel="noopener" hidden><img id="photoImg" alt=""></a>
+      <div class="vide" id="photoVide" data-t="photoEmpty">Pas encore de photo. La caméra en prend une chaque jour à midi.</div>
+      <div class="legende"><span id="photoDate"></span><span id="photoN" class="petit"></span></div>
+    </div>
+    <div class="galerie" id="galerie" role="list" hidden></div>
+    <button type="button" class="lecture" id="btnLecture" data-t="play" hidden>Voir pousser</button>
+  </div>
+  <aside class="savais" aria-live="polite">
+    <h3 data-t="didYou">Le saviez-vous ?</h3>
+    <p id="anecdote"></p>
+    <button type="button" id="btnAnecdote" data-t="another">Une autre</button>
+  </aside>
+</section>
+
 <style>
-.panneau{padding:20px;margin-bottom:28px;display:flex;flex-direction:column;gap:14px}
-.panneau label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--mute)}
-.panneau input[type=email],.panneau input[type=password],.panneau input[type=time],.panneau select{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.panneau input[type=range]{width:100%;accent-color:var(--green);min-height:32px}
+.panneau{padding:22px;display:flex;flex-direction:column;gap:14px;margin-bottom:40px}
+.panneau label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px;color:var(--doux)}
+.panneau input[type=email],.panneau input[type=password],.panneau input[type=time],.panneau select{font:16px Nunito,sans-serif;min-height:44px;padding:0 12px;border:2px solid var(--ligne);border-radius:10px;background:var(--papier);color:var(--graphite)}
+.panneau input[type=range]{width:100%;accent-color:var(--basilic);min-height:32px}
 .grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--green);color:var(--card);font-weight:600;font-size:15px}
-.btn.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn{min-height:44px;padding:0 18px;border:2px solid var(--encre);border-radius:14px 18px 12px 16px;background:var(--encre);color:var(--papier);font-weight:700;font-size:15px}
+.btn.sec{background:transparent;color:var(--encre)}
 .ligne{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.msg{font-size:14px;margin:0;min-height:1.2em}
-.msg.ok{color:var(--green)}.msg.ko{color:var(--warn)}
-.curseur b{color:var(--ink);font-size:16px}
+.msg{font-size:15px;margin:0;min-height:1.2em}
+.msg.ok{color:var(--basilic)}.msg.ko{color:var(--led)}
+.seg{display:flex;gap:4px;border:2px solid var(--encre);border-radius:16px 12px 16px 12px;padding:3px}
+.seg button{border:0;min-height:40px;padding:0 14px;border-radius:12px;background:transparent;color:var(--encre);font-weight:700;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--encre);color:var(--papier)}
 </style>
-<section class="wrap" id="connexion" hidden>
-  <form class="card panneau" id="formConnexion" style="max-width:460px">
-    <h2 style="font-size:24px" data-t="loginTitle">Connexion</h2>
-    <p class="note" data-t="loginHelp">Réservé au créateur de la ferme, pour modifier les réglages.</p>
+<section class="page" id="connexion" hidden>
+  <form class="note panneau" id="formConnexion" style="max-width:460px">
+    <h2 style="font-size:32px" data-t="loginTitle">Connexion</h2>
+    <p class="petit" data-t="loginHelp" style="margin:0">Réservé au créateur de la ferme, pour modifier les réglages.</p>
     <label><span data-t="email">E-mail</span><input type="email" id="email" autocomplete="username" required></label>
     <label><span data-t="password">Mot de passe</span><input type="password" id="mdp" autocomplete="current-password" required></label>
     <div class="ligne"><button class="btn" type="submit" data-t="loginBtn">Se connecter</button><button class="btn sec" type="button" id="btnAnnuler" data-t="cancel">Annuler</button></div>
@@ -179,10 +220,9 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
   </form>
 </section>
 
-<section class="wrap" id="reglages" hidden>
-  <div class="card panneau">
-    <div class="bar">
-      <h2 style="font-size:28px" data-t="settings">Réglages de la lampe</h2>
+<section class="page" id="reglages" hidden>
+  <div class="note panneau">
+    <div class="titre" style="margin:0;justify-content:space-between"><h2 style="font-size:34px" data-t="settings">Réglages de la lampe</h2>
       <div class="seg" role="group" aria-label="Mode" id="modes">
         <button type="button" data-mode="auto" aria-pressed="true" data-t="modeAuto">Automatique</button>
         <button type="button" data-mode="manuel" aria-pressed="false" data-t="modeManual">Manuel</button>
@@ -193,12 +233,12 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
       <label><span data-t="end">Extinction</span><input type="time" id="fin" value="23:00"></label>
       <label><span data-t="ramp">Lever et coucher du soleil</span>
         <select id="transition"><option value="0">0 min</option><option value="10">10 min</option><option value="20">20 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></label>
-      <label class="curseur"><span><span data-t="white">Blanc</span> : <b id="vBlanc">100 %</b></span><input type="range" id="blanc" min="0" max="100" step="5" value="100"></label>
-      <label class="curseur"><span><span data-t="red">Rouge</span> : <b id="vRouge">100 %</b></span><input type="range" id="rouge" min="0" max="100" step="5" value="100"></label>
+      <label><span><span data-t="white">Blanc</span> : <b id="vBlanc">100 %</b></span><input type="range" id="blanc" min="0" max="100" step="5" value="100"></label>
+      <label><span><span data-t="red">Rouge</span> : <b id="vRouge">100 %</b></span><input type="range" id="rouge" min="0" max="100" step="5" value="100"></label>
     </div>
     <div id="blocManuel" class="grille" hidden>
-      <label class="curseur"><span><span data-t="white">Blanc</span> : <b id="vMBlanc">100 %</b></span><input type="range" id="mBlanc" min="0" max="100" step="5" value="100"></label>
-      <label class="curseur"><span><span data-t="red">Rouge</span> : <b id="vMRouge">100 %</b></span><input type="range" id="mRouge" min="0" max="100" step="5" value="100"></label>
+      <label><span><span data-t="white">Blanc</span> : <b id="vMBlanc">100 %</b></span><input type="range" id="mBlanc" min="0" max="100" step="5" value="100"></label>
+      <label><span><span data-t="red">Rouge</span> : <b id="vMRouge">100 %</b></span><input type="range" id="mRouge" min="0" max="100" step="5" value="100"></label>
       <div class="ligne"><button type="button" class="btn sec" id="btnEteint" data-t="allOff">Tout éteint</button><button type="button" class="btn sec" id="btnPlein" data-t="allOn">Plein</button></div>
     </div>
     <div class="ligne"><button type="button" class="btn" id="btnEnregistrer" data-t="save">Enregistrer</button><button type="button" class="btn sec" id="btnDeco" data-t="logout">Se déconnecter</button></div>
@@ -206,246 +246,262 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:12px 0}
   </div>
 </section>
 
-<section class="wrap" id="courbes">
-  <div class="card chartbox">
-    <div class="bar">
-      <h2 style="font-size:28px" data-t="evol">Évolution</h2>
-      <div class="seg" role="group" aria-label="Période" id="ranges"></div>
-    </div>
+<style>
+.graphe{padding:20px 22px 16px;margin-bottom:44px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.mets{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.mets button{min-height:44px;padding:0 14px;border:2px dashed var(--ligne);border-radius:14px 10px 14px 10px;background:transparent;color:var(--doux);font-family:Kalam,cursive;font-size:18px}
+.mets button[aria-pressed=true]{border:2px solid var(--encre);color:var(--encre);background:light-dark(#EEF2FB,#26304A)}
+.plot{position:relative}
+#chart{width:100%;height:300px;display:block;touch-action:pan-y;color:var(--graphite)}
+#chart text{font:13px Nunito,sans-serif;fill:var(--doux)}
+.tip{position:absolute;pointer-events:none;background:var(--encre);color:var(--papier);padding:5px 10px;border-radius:10px 6px 10px 6px;font-size:14px;white-space:nowrap;display:none;transform:translate(-50%,-115%)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 18px;margin-top:8px}
+.stats div{border-left:3px solid var(--fluo);padding-left:10px}
+.stats b{display:block;font-family:Kalam,cursive;font-size:26px;color:var(--graphite)}
+.stats span{font-size:14px;color:var(--doux)}
+</style>
+<section class="page" id="courbes">
+  <div class="note graphe">
+    <div class="bar"><h2 style="font-size:clamp(30px,4vw,40px)" data-t="evol">Comment ça évolue</h2><div class="seg" role="group" aria-label="Période" id="ranges"></div></div>
     <div class="mets" role="group" aria-label="Mesure affichée" id="mets"></div>
-    <div class="plot">
-      <svg id="chart" role="img" aria-label="Courbe des mesures"></svg>
-      <div class="tip" id="tip"></div>
-    </div>
+    <div class="plot"><svg id="chart" role="img" aria-label="Courbe des mesures"></svg><div class="tip" id="tip"></div></div>
     <div class="stats" id="stats"></div>
-    <p class="note" data-t="note">La bande verte montre la zone idéale pour le basilic. Heures de Paris.</p>
+    <p class="petit" data-t="note" style="margin:10px 0 0">La bande jaune, c'est la zone idéale du basilic. Heures de Paris.</p>
   </div>
 </section>
 
 <style>
-.journal{padding:20px;margin-bottom:28px;display:flex;flex-direction:column;gap:8px}
-.ev{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:10px 0;border-bottom:1px solid var(--soft)}
-.ev:last-child{border-bottom:0}
-.ev time{flex:0 0 150px;font-size:14px;color:var(--mute)}
-.ev span{flex:1 1 260px}
-.ev i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.journal{padding-bottom:44px}
+.entree{display:grid;grid-template-columns:160px minmax(0,1fr);gap:4px 18px;padding:9px 0;border-bottom:1px dashed var(--ligne)}
+.entree time{font-family:Kalam,cursive;font-size:17px;color:var(--encre)}
+.entree i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px}
+@media(max-width:560px){.entree{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="wrap" id="photo" hidden>
-  <div class="card journal">
-    <h2 style="font-size:28px" data-t="photo">Photo du jour</h2>
-    <a id="photoLien" href="#" target="_blank" rel="noopener"><img id="photoImg" alt="" style="width:100%;max-height:640px;object-fit:contain;border-radius:10px;background:var(--bg);display:block"></a>
-    <p class="note" id="photoDate"></p>
-  </div>
-</section>
-
-<section class="wrap" id="journal" hidden>
-  <div class="card journal">
-    <h2 style="font-size:28px" data-t="journal">Derniers événements</h2>
-    <div id="evs"></div>
-  </div>
+<section class="page journal" id="journal" hidden>
+  <div class="titre"><h2 data-t="journal">Le journal de bord</h2></div>
+  <div id="evs"></div>
 </section>
 
 <style>
-.proj{padding-block:20px 40px;display:flex;flex-direction:column;gap:22px}
-.proj h2{font-size:32px}
-.lead{font-size:18px;color:var(--mute);max-width:46em;margin:0}
-.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
-.trio .card{padding:22px}
-.trio h3{font-size:21px;margin-bottom:8px}
-.trio p{margin:0;color:var(--mute)}
-.flow{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
-.flow .card{flex:1 1 220px;padding:18px}
-.flow .mid{background:var(--greenbg)}
-.flow small{display:block;font-size:13px;font-weight:600;color:var(--mute)}
-.flow b{display:block;margin:2px 0 4px}
-.flow p{margin:0;font-size:15px;color:var(--mute)}
-.arrow{display:flex;align-items:center;color:var(--green)}
-@media(max-width:700px){.arrow{display:none}}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:12px 16px;border-bottom:1px solid var(--line)}
-td{padding:11px 16px;border-bottom:1px solid var(--soft);vertical-align:top}
-tr:last-child td{border-bottom:0}
-td:first-child{font-weight:600}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0;padding:0;list-style:none}
-.steps li{padding:16px 18px}
-.steps b{display:block}
-.steps span{font-size:14px;color:var(--mute)}
-.fait{border-left:4px solid var(--green)}
+.proj{padding-bottom:50px;display:flex;flex-direction:column;gap:28px}
+.lead{font-size:19px;max-width:42em;margin:0}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:26px}
+.trio .note{padding:24px 20px 16px}
+.trio .note:nth-child(1){transform:rotate(-1deg)}.trio .note:nth-child(2){transform:rotate(.8deg)}.trio .note:nth-child(3){transform:rotate(-.4deg)}
+.trio h3{font-size:28px;margin-bottom:6px}
+.trio p{margin:0}
+.flux{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.flux .note{padding:16px 16px 12px}
+.flux h4{font-family:Kalam,cursive;font-size:22px;color:var(--encre);margin:0;line-height:1.1}
+.flux p{margin:6px 0 0;font-size:15px}
+.fleche{width:54px;height:30px;color:var(--encre)}
+@media(max-width:760px){.flux{grid-template-columns:minmax(0,1fr)}.fleche{transform:rotate(90deg);justify-self:center}}
+.liste{columns:2 280px;column-gap:34px;margin:0;padding:0;list-style:none}
+.liste li{break-inside:avoid;padding:6px 0;border-bottom:1px dashed var(--ligne)}
+.liste b{font-family:Kalam,cursive;font-size:19px;color:var(--encre);margin-right:8px}
+.etapes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.etapes li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:baseline}
+.etapes .case{font-size:24px;color:var(--basilic);line-height:1}
+.etapes li.afaire .case{color:var(--doux)}
+.etapes b{font-family:Kalam,cursive;font-size:21px;font-weight:700;margin-right:8px}
+.etapes li.afaire b{color:var(--doux)}
+.etapes small{font-size:15px;color:var(--doux)}
 </style>
-<section class="wrap proj" id="projet">
-  <h2 data-t="navProject">Le projet</h2>
-  <p class="lead" data-t="lead">Une mini ferme hydroponique sur un bureau d'étudiant. Les racines baignent dans une eau nourrie et oxygénée, une lampe LED remplace le soleil, et des capteurs surveillent tout. Aujourd'hui du basilic, demain d'autres plantes, et peut-être de l'aquaponie avec des poissons.</p>
-
+<section class="page proj" id="projet">
+  <div class="titre" style="margin:0"><h2 data-t="navProject">Le projet</h2></div>
+  <p class="lead" data-t="lead"></p>
   <div class="trio">
-    <div class="card"><h3 data-t="why">Pourquoi</h3><p data-t="whyP">L'agriculture urbaine produit près des consommateurs, avec peu d'eau et sans sol. Je voulais comprendre ce système de l'intérieur, à petite échelle.</p></div>
-    <div class="card"><h3 data-t="how">Comment</h3><p data-t="howP">Culture en eau profonde (DWC) : 4 plants dans un ancien aquarium, un bulleur pour l'oxygène, une lampe LED et un ESP32 qui surveille tout.</p></div>
-    <div class="card"><h3 data-t="learn">Ce que j'en tire</h3><p data-t="learnP">De l'électronique, de la soudure, du code, de l'impression 3D, et des données de culture que j'analyserai avec R.</p></div>
+    <div class="note scotch"><h3 data-t="why">Pourquoi</h3><p data-t="whyP"></p></div>
+    <div class="note scotch"><h3 data-t="how">Comment</h3><p data-t="howP"></p></div>
+    <div class="note scotch"><h3 data-t="learn">Ce que j'en tire</h3><p data-t="learnP"></p></div>
   </div>
-
-  <h3 style="font-size:24px" data-t="flow">Le circuit de l'information</h3>
-  <div class="flow">
-    <div class="card"><small data-t="f1">1 · Mesurer</small><b data-t="f1b">Capteurs</b><p data-t="f1p">Température de l'eau et de l'air, humidité, lumière, toutes les 30 secondes.</p></div>
-    <div class="arrow" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-    <div class="card mid"><small data-t="f2">2 · Décider</small><b>ESP32</b><p data-t="f2p">Vérifie que tout reste dans les limites, garde l'heure exacte et envoie une alerte si besoin.</p></div>
-    <div class="arrow" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-    <div class="card"><small data-t="f3">3 · Partager</small><b data-t="f3b">Ce site et Telegram</b><p data-t="f3p">Une mesure enregistrée toutes les 5 minutes pour ce site, les alertes sur mon téléphone.</p></div>
+  <h3 style="font-size:30px" data-t="flow">Le chemin d'une mesure</h3>
+  <div class="flux">
+    <div class="note"><h4 data-t="f1b">Les capteurs mesurent</h4><p data-t="f1p"></p></div>
+    <svg class="fleche" viewBox="0 0 54 30" aria-hidden="true" style="filter:url(#crayon)"><path d="M3 16 C18 10 32 20 48 14 M38 6 L49 14 L39 23" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <div class="note"><h4 data-t="f2b">L'ESP32 décide</h4><p data-t="f2p"></p></div>
+    <svg class="fleche" viewBox="0 0 54 30" aria-hidden="true" style="filter:url(#crayon)"><path d="M3 16 C18 10 32 20 48 14 M38 6 L49 14 L39 23" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <div class="note"><h4 data-t="f3b">Le site et Telegram partagent</h4><p data-t="f3p"></p></div>
   </div>
-
-  <h3 style="font-size:24px" data-t="hw">Le matériel</h3>
-  <div class="card scroll">
-    <table>
-      <thead><tr><th data-t="comp">Composant</th><th data-t="role">Rôle</th></tr></thead>
-      <tbody id="materiel"></tbody>
-    </table>
-  </div>
-
-  <h3 style="font-size:24px" data-t="status">Où en est le projet</h3>
-  <ul class="steps" id="etapes"></ul>
+  <h3 style="font-size:30px" data-t="hw">Le matériel</h3>
+  <ul class="liste" id="materiel"></ul>
+  <h3 style="font-size:30px" data-t="status">Où j'en suis</h3>
+  <ul class="etapes" id="etapes"></ul>
 </section>
 </main>
 
 <style>
-footer{border-top:1px solid var(--line);background:var(--card)}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:20px;font-size:14px;color:var(--mute)}
+footer{padding:20px 0 34px;font-size:15px;color:var(--doux)}
+footer .page{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 </style>
 <footer>
-  <div class="wrap">
-    <span data-t="foot">Projet de Nathan Mattio, étudiant ingénieur à l'ESA Angers</span>
+  <div class="page">
+    <span data-t="foot">Un projet de Nathan Mattio, étudiant en agro à l'ESA Angers</span>
     <a href="https://www.linkedin.com/in/nathanmattio/">LinkedIn</a>
   </div>
 </footer>
 
 <script>
 {
-// ===== Réglages : ton projet Supabase (clé publique = lecture seule) =====
+// ===== Le projet Supabase (clé publique = lecture seule) =====
 const SUPABASE_URL = 'https://bgnextglfwmcikaclgfa.supabase.co';
 const SUPABASE_CLE = 'sb_publishable_vKGS67XvbXg80dQ_dl9HJA_m0sXCMcP';
 
-// ===== Tous les textes, en français et en anglais =====
+// ===== Les textes, en français et en anglais =====
 const TXT = {
   fr: {
-    navLive: 'En direct', navCharts: 'Courbes', navProject: 'Le projet',
-    h1: 'Du basilic dans un ancien aquarium, qui donne ses nouvelles en direct',
-    intro: 'Une mini ferme hydroponique pilotée par un ESP32. Ses capteurs mesurent l\'eau, l\'air et la lumière toutes les 5 minutes, et tout arrive ici.',
-    every5: 'Une mesure toutes les 5 min', sowing: 'Semis : bientôt',
-    lLamp: 'Lampe LED', lProbe: 'Sonde eau DS18B20', lLight: 'Lumière BH1750',
-    photo: 'Photo du jour', photoAlt: 'Les plants de basilic vus par la caméra de la ferme', taken: 'Prise le ',
-    journal: 'Derniers événements', evNone: 'Aucun événement pour l\'instant',
-    login: 'Connexion', settingsNav: 'Réglages', loginTitle: 'Connexion', loginHelp: 'Réservé au créateur de la ferme, pour modifier les réglages.', email: 'E-mail', password: 'Mot de passe', loginBtn: 'Se connecter', cancel: 'Annuler', loginBad: 'E-mail ou mot de passe incorrect.', settings: 'Réglages de la lampe', modeAuto: 'Automatique', modeManual: 'Manuel', start: 'Allumage', end: 'Extinction', ramp: 'Lever et coucher du soleil', allOff: 'Tout éteint', allOn: 'Plein', save: 'Enregistrer', logout: 'Se déconnecter', saving: 'Enregistrement…', saved: 'Enregistré. La lampe se met à jour dans la minute.', notAllowed: 'Ce compte n\'a pas le droit de modifier les réglages.', badHours: 'L\'extinction doit être après l\'allumage.', netErr: 'Erreur réseau, réessaie.', manualOn: 'Mode manuel', 
-    lamp: 'Lampe', lampOff: 'Éteinte', lampNight: 'Nuit : rallumage à 7 h, plein jour de 7 h 30 à 22 h 30', lampNone: 'Pas encore pilotée', white: 'Blanc', red: 'Rouge',
-    ev: {demarrage: () => 'La ferme a démarré', trop_haut: (n, v) => `${n} trop haute : ${v}`, trop_bas: (n, v) => `${n} trop basse : ${v}`, retour: (n, v) => `${n} revenue à la normale : ${v}`, panne: () => 'Un capteur ne répond plus', panne_fin: () => 'Tous les capteurs répondent à nouveau', lampe_allumee: () => 'Lever du soleil : la lampe s\'allume', lampe_eteinte: () => 'Coucher du soleil : la lampe s\'éteint', reglages: () => 'Nouveaux réglages de la lampe appliqués'},
-    evol: 'Évolution', note: 'La bande verte montre la zone idéale pour le basilic. Heures de Paris.',
-    lead: 'Une mini ferme hydroponique sur un bureau d\'étudiant. Les racines baignent dans une eau nourrie et oxygénée, une lampe LED remplace le soleil, et des capteurs surveillent tout. Aujourd\'hui du basilic, demain d\'autres plantes, et peut-être de l\'aquaponie avec des poissons.',
-    why: 'Pourquoi', whyP: 'L\'agriculture urbaine produit près des consommateurs, avec peu d\'eau et sans sol. Je voulais comprendre ce système de l\'intérieur, à petite échelle.',
-    how: 'Comment', howP: 'Culture en eau profonde (DWC) : 4 plants dans un ancien aquarium, un bulleur pour l\'oxygène, une lampe LED et un ESP32 qui surveille tout.',
+    navLive: 'En direct', navPhotos: 'Photos', navCharts: 'Courbes', navProject: 'Le projet',
+    h1: 'Du basilic dans un vieil aquarium, qui donne ses nouvelles',
+    introA: 'Une mini ferme hydroponique sur mon bureau d\'étudiant, pilotée par un ESP32. ', introB: 'Toutes les 5 minutes', introC: ', ses capteurs mesurent l\'eau, l\'air et la lumière, et tout arrive ici.',
+    rMes: 'les mesures', rPhotos: 'les photos', rJournal: 'le journal', rLampe: 'la lampe',
+    lProbe: 'sonde de l\'eau', lAir: 'air et humidité', lLight: 'capteur de lumière',
+    lampNow: 'La lampe, en ce moment', lampOffTitle: 'La lampe dort', lampOff: 'éteinte', lampBackAt: h => `elle se rallume à ${h}`, lampDetail: (b, r) => `blanc ${b} % · rouge ${r} %`, manualOn: 'mode manuel · ',
+    photo: 'Les photos', photoEmpty: 'Pas encore de photo. La caméra en prend une chaque jour à midi.', photoAlt: 'Les plants de basilic vus par la caméra de la ferme', taken: 'Prise le ', play: 'Voir pousser', pause: 'Pause', photoN: (i, n) => `photo ${i} sur ${n}`,
+    didYou: 'Le saviez-vous ?', another: 'Une autre',
+    journal: 'Le journal de bord', evNone: 'Rien à signaler pour l\'instant.',
+    login: 'Connexion', settingsNav: 'Réglages', loginTitle: 'Connexion', loginHelp: 'Réservé au créateur de la ferme, pour modifier les réglages.', email: 'E-mail', password: 'Mot de passe', loginBtn: 'Se connecter', cancel: 'Annuler', loginBad: 'E-mail ou mot de passe incorrect.', settings: 'Réglages de la lampe', modeAuto: 'Automatique', modeManual: 'Manuel', start: 'Allumage', end: 'Extinction', ramp: 'Lever et coucher du soleil', allOff: 'Tout éteint', allOn: 'Plein', save: 'Enregistrer', logout: 'Se déconnecter', saving: 'Enregistrement…', saved: 'Enregistré. La lampe change dans les 5 secondes.', notAllowed: 'Ce compte n\'a pas le droit de modifier les réglages.', badHours: 'L\'extinction doit être après l\'allumage.', netErr: 'Erreur réseau, réessaie.', white: 'Blanc', red: 'Rouge',
+    ev: {demarrage: () => 'La ferme a démarré', trop_haut: (n, v) => `${n} trop haute : ${v}`, trop_bas: (n, v) => `${n} trop basse : ${v}`, retour: (n, v) => `${n} revenue à la normale : ${v}`, panne: () => 'Un capteur ne répond plus', panne_fin: () => 'Tous les capteurs répondent à nouveau', lampe_allumee: () => 'Lever du soleil : la lampe s\'allume', lampe_eteinte: () => 'Coucher du soleil : la lampe s\'éteint', reglages: () => 'Nouveaux réglages de la lampe'},
+    evol: 'Comment ça évolue', note: 'La bande jaune, c\'est la zone idéale du basilic. Heures de Paris.',
+    lead: 'Les racines baignent dans une eau nourrie et oxygénée, une lampe LED remplace le soleil, et des capteurs surveillent tout. Aujourd\'hui du basilic, demain d\'autres plantes, et peut-être des poissons.',
+    why: 'Pourquoi', whyP: 'L\'agriculture urbaine produit près des gens, avec peu d\'eau et sans sol. Je voulais comprendre ce système de l\'intérieur, à petite échelle.',
+    how: 'Comment', howP: 'Culture en eau profonde : 4 plants dans un vieil aquarium, un bulleur pour l\'oxygène, une lampe LED et un ESP32 qui surveille tout.',
     learn: 'Ce que j\'en tire', learnP: 'De l\'électronique, de la soudure, du code, de l\'impression 3D, et des données de culture que j\'analyserai avec R.',
-    flow: 'Le circuit de l\'information',
-    f1: '1 · Mesurer', f1b: 'Capteurs', f1p: 'Température de l\'eau et de l\'air, humidité, lumière, toutes les 30 secondes.',
-    f2: '2 · Décider', f2p: 'Vérifie que tout reste dans les limites, garde l\'heure exacte et envoie une alerte si besoin.',
-    f3: '3 · Partager', f3b: 'Ce site et Telegram', f3p: 'Une mesure enregistrée toutes les 5 minutes pour ce site, les alertes sur mon téléphone.',
-    hw: 'Le matériel', comp: 'Composant', role: 'Rôle', status: 'Où en est le projet',
-    foot: 'Projet de Nathan Mattio, étudiant ingénieur à l\'ESA Angers',
-    demo: 'Aperçu : données d\'exemple. Les vraies mesures s\'affichent sur le site en ligne.', detail: 'Détail : ',
-    loading: 'Chargement…', noData: 'Aucune mesure pour l\'instant', last: 'Dernière mesure : ',
-    online: m => `En ligne · mesure il y a ${m < 1 ? 'moins d\'une' : m} min`,
-    offline: m => `Hors ligne depuis ${m < 120 ? m + ' min' : Math.round(m / 60) + ' h'}`,
-    mute: 'Capteur muet', night: 'Lampe éteinte (nuit)', low: 'Trop bas', high: 'Trop haut', ideal: 'idéal', to: 'à', inside: 'Dans la zone idéale',
+    flow: 'Le chemin d\'une mesure',
+    f1b: 'Les capteurs mesurent', f1p: 'Eau, air, humidité et lumière, toutes les 30 secondes.',
+    f2b: 'L\'ESP32 décide', f2p: 'Il règle la lampe, garde l\'heure exacte et envoie une alerte si une valeur s\'emballe.',
+    f3b: 'Le site et Telegram partagent', f3p: 'Une mesure enregistrée toutes les 5 minutes pour ce site, les alertes sur mon téléphone.',
+    hw: 'Le matériel', status: 'Où j\'en suis',
+    foot: 'Un projet de Nathan Mattio, étudiant en agro à l\'ESA Angers',
+    demo: 'Aperçu avec des données d\'exemple : les vraies mesures s\'affichent sur le site en ligne.', detail: 'Détail : ',
+    loading: 'Je réveille la ferme…', noData: 'Pas encore de mesure', last: 'dernière mesure : ',
+    online: m => m < 1 ? 'La ferme est réveillée, mesure à l\'instant' : `La ferme est réveillée, mesure il y a ${m} min`,
+    offline: m => `La ferme ne répond plus depuis ${m < 120 ? m + ' min' : Math.round(m / 60) + ' h'}`,
+    mute: 'Le capteur ne répond pas', low: 'Un peu trop bas', high: 'Un peu trop haut', inside: 'Pile dans la zone idéale', night: 'Lampe éteinte : c\'est la nuit', lightLow: 'Pas assez de lumière pour pousser vite', lightOk: 'De quoi bien pousser',
+    idealTxt: (a, b) => `idéal : ${a} à ${b}`,
     min: 'Minimum', avg: 'Moyenne', max: 'Maximum', inZone: 'Temps dans la zone idéale', inLight: 'Temps en pleine lumière',
     empty: 'Pas encore de mesures sur cette période', ranges: ['24 h', '7 jours', '30 jours'],
-    mets: {eau: 'Température de l\'eau', air: 'Température de l\'air', humidite: 'Humidité de l\'air', lux: 'Lumière reçue'},
-    materiel: [['ESP32 DevKitC','Le cerveau, avec le wifi'],['DS18B20','Température de l\'eau (sonde étanche)'],['DHT22','Température et humidité de l\'air'],['BH1750','Lumière reçue par les plants'],['DS3231','Horloge, garde l\'heure même sans courant'],['ESP32-CAM','Photo du jour, et bientôt un timelapse'],['Barre LED blanc + rouge','La lampe, modifiée pour être pilotée par l\'ESP32'],['MOSFET D4184','Commande de la pompe'],['Mini560','Convertit le 16 V de l\'alimentation en 5 V'],['Écran tactile 2,8"','Affichage sur place']],
-    etapes: [['Capteurs soudés et testés','Eau, air, humidité, lumière, horloge'],['Alertes Telegram','Résumé chaque heure, alerte si une valeur sort des limites'],['Mesures en ligne','Enregistrées toutes les 5 minutes, affichées ici'],['Lampe pilotée','Blanc et rouge réglables, lever et coucher du soleil en 30 min'],['Photo du jour','La caméra publiera une photo par jour sur ce site'],['Semis du basilic','Puis le suivi de la croissance'],['Niveau d\'eau et pompe','Remplissage automatique'],['Aquaponie','Ajouter des poissons au système']]
+    mets: {eau: 'L\'eau', air: 'L\'air', humidite: 'L\'humidité', lux: 'La lumière'},
+    metsLong: {eau: 'Température de l\'eau', air: 'Température de l\'air', humidite: 'Humidité de l\'air', lux: 'Lumière reçue'},
+    materiel: [['ESP32', 'le cerveau, avec le wifi'], ['DS18B20', 'la sonde étanche pour l\'eau'], ['DHT22', 'la température et l\'humidité de l\'air'], ['BH1750', 'la lumière que reçoivent les plants'], ['DS3231', 'une horloge qui garde l\'heure même sans courant'], ['ESP32-CAM', 'la photo du jour'], ['Barre LED blanc et rouge', 'une lampe du commerce, modifiée pour que l\'ESP32 la règle'], ['Écran tactile 2,8"', 'pour tout piloter sur place'], ['Mini560', 'transforme le 16 V de l\'alimentation en 5 V']],
+    etapes: [['Capteurs soudés et testés', 'eau, air, humidité, lumière, horloge'], ['Alertes sur Telegram', 'un résumé chaque heure, une alerte si une valeur sort des limites'], ['Mesures en ligne', 'une toutes les 5 minutes, affichées ici'], ['Lampe pilotée', 'blanc et rouge réglables, lever et coucher du soleil en douceur'], ['Écran tactile', '4 onglets pour tout régler sur place'], ['Photo du jour', 'la caméra publie sur ce site'], ['Semis du basilic', 'puis le suivi de la croissance'], ['Niveau d\'eau et pompe', 'le remplissage automatique'], ['Aquaponie', 'peut-être, un jour, des poissons']],
+    faits: [
+      'Le basilic est de la même famille que la menthe. Son odeur vient de minuscules poches d\'huile à la surface des feuilles : il suffit de les frotter.',
+      'Sous 10 °C, les feuilles de basilic noircissent. Il déteste le froid, c\'est pour ça que la ferme surveille l\'eau et l\'air en permanence.',
+      'Ici, les racines n\'ont pas de terre. Un bulleur fait des bulles dans l\'eau pour leur apporter de l\'oxygène, sinon elles pourriraient.',
+      'Les feuilles absorbent surtout le rouge et le bleu, et renvoient le vert : c\'est pour ça qu\'elles nous paraissent vertes, et que la lampe a des LED rouges.',
+      'Le soleil de midi en été peut dépasser 100 000 lux. Une pièce bien éclairée, c\'est quelques centaines de lux : sans lampe, le basilic d\'intérieur s\'étire et pâlit.',
+      'La lampe est une barre du commerce. J\'ai retiré sa petite puce à 8 pattes pour que l\'ESP32 règle le blanc et le rouge séparément.',
+      'Le premier ESP32 a grillé son régulateur 3,3 V après un mauvais branchement. Je l\'ai réparé à la micro-soudure, avec une pièce récupérée sur une autre carte.',
+      'La sonde de l\'eau rate souvent sa toute première mesure. Le programme réessaie jusqu\'à 3 fois avant de crier au capteur en panne.',
+      'Toutes les 5 secondes, l\'ESP32 regarde les réglages de ce site. Changer la lampe ici la fait réagir presque tout de suite sur mon bureau.'
+    ]
   },
   en: {
-    navLive: 'Live', navCharts: 'Charts', navProject: 'The project',
-    h1: 'Basil in an old aquarium, reporting live',
-    intro: 'A small hydroponic farm run by an ESP32. Its sensors measure the water, the air and the light every 5 minutes, and everything shows up here.',
-    every5: 'One reading every 5 min', sowing: 'Sowing: coming soon',
-    lLamp: 'LED lamp', lProbe: 'DS18B20 water probe', lLight: 'BH1750 light',
-    photo: 'Photo of the day', photoAlt: 'The basil plants seen by the farm camera', taken: 'Taken on ',
-    journal: 'Recent events', evNone: 'No events yet',
-    login: 'Log in', settingsNav: 'Settings', loginTitle: 'Log in', loginHelp: 'For the farm\'s creator only, to change the settings.', email: 'Email', password: 'Password', loginBtn: 'Log in', cancel: 'Cancel', loginBad: 'Wrong email or password.', settings: 'Lamp settings', modeAuto: 'Automatic', modeManual: 'Manual', start: 'On at', end: 'Off at', ramp: 'Sunrise and sunset', allOff: 'All off', allOn: 'Full', save: 'Save', logout: 'Log out', saving: 'Saving…', saved: 'Saved. The lamp updates within a minute.', notAllowed: 'This account is not allowed to change the settings.', badHours: 'Off time must be after on time.', netErr: 'Network error, try again.', manualOn: 'Manual mode', 
-    lamp: 'Lamp', lampOff: 'Off', lampNight: 'Night: back on at 7 am, full light from 7:30 am to 10:30 pm', lampNone: 'Not controlled yet', white: 'White', red: 'Red',
-    ev: {demarrage: () => 'The farm started up', trop_haut: (n, v) => `${n} too high: ${v}`, trop_bas: (n, v) => `${n} too low: ${v}`, retour: (n, v) => `${n} back to normal: ${v}`, panne: () => 'A sensor stopped responding', panne_fin: () => 'All sensors responding again', lampe_allumee: () => 'Sunrise: the lamp turns on', lampe_eteinte: () => 'Sunset: the lamp turns off', reglages: () => 'New lamp settings applied'},
-    evol: 'History', note: 'The green band shows the ideal range for basil. Paris time.',
-    lead: 'A small hydroponic farm on a student\'s desk. The roots sit in fed, oxygenated water, an LED lamp stands in for the sun, and sensors keep an eye on everything. Basil today, other plants tomorrow, and maybe aquaponics with fish.',
-    why: 'Why', whyP: 'Urban farming grows food close to the people who eat it, with little water and no soil. I wanted to understand this system from the inside, on a small scale.',
-    how: 'How', howP: 'Deep water culture (DWC): 4 plants in an old aquarium, an air pump for oxygen, an LED lamp and an ESP32 that watches over everything.',
-    learn: 'What I get out of it', learnP: 'Electronics, soldering, code, 3D printing, and growing data that I will analyse with R.',
-    flow: 'How the information flows',
-    f1: '1 · Measure', f1b: 'Sensors', f1p: 'Water and air temperature, humidity and light, every 30 seconds.',
-    f2: '2 · Decide', f2p: 'Checks that everything stays within limits, keeps the exact time and sends an alert when needed.',
-    f3: '3 · Share', f3b: 'This site and Telegram', f3p: 'One reading saved every 5 minutes for this site, alerts on my phone.',
-    hw: 'The hardware', comp: 'Component', role: 'Role', status: 'Where the project stands',
-    foot: 'A project by Nathan Mattio, engineering student at ESA Angers (France)',
-    demo: 'Preview: sample data. The real readings appear on the live site.', detail: 'Details: ',
-    loading: 'Loading…', noData: 'No readings yet', last: 'Last reading: ',
-    online: m => `Online · last reading ${m < 1 ? 'under a minute' : m + ' min'} ago`,
-    offline: m => `Offline for ${m < 120 ? m + ' min' : Math.round(m / 60) + ' h'}`,
-    mute: 'Sensor not responding', night: 'Lamp off (night)', low: 'Too low', high: 'Too high', ideal: 'ideal', to: 'to', inside: 'In the ideal range',
+    navLive: 'Live', navPhotos: 'Photos', navCharts: 'Charts', navProject: 'The project',
+    h1: 'Basil in an old aquarium, sending news',
+    introA: 'A small hydroponic farm on my student desk, run by an ESP32. ', introB: 'Every 5 minutes', introC: ', its sensors measure the water, the air and the light, and everything lands here.',
+    rMes: 'readings', rPhotos: 'photos', rJournal: 'log', rLampe: 'lamp',
+    lProbe: 'water probe', lAir: 'air and humidity', lLight: 'light sensor',
+    lampNow: 'The lamp, right now', lampOffTitle: 'The lamp is asleep', lampOff: 'off', lampBackAt: h => `back on at ${h}`, lampDetail: (b, r) => `white ${b}% · red ${r}%`, manualOn: 'manual mode · ',
+    photo: 'The photos', photoEmpty: 'No photo yet. The camera takes one every day at noon.', photoAlt: 'The basil plants seen by the farm camera', taken: 'Taken on ', play: 'Watch it grow', pause: 'Pause', photoN: (i, n) => `photo ${i} of ${n}`,
+    didYou: 'Did you know?', another: 'Another one',
+    journal: 'The logbook', evNone: 'Nothing to report yet.',
+    login: 'Log in', settingsNav: 'Settings', loginTitle: 'Log in', loginHelp: 'For the farm\'s creator only, to change the settings.', email: 'Email', password: 'Password', loginBtn: 'Log in', cancel: 'Cancel', loginBad: 'Wrong email or password.', settings: 'Lamp settings', modeAuto: 'Automatic', modeManual: 'Manual', start: 'On at', end: 'Off at', ramp: 'Sunrise and sunset', allOff: 'All off', allOn: 'Full', save: 'Save', logout: 'Log out', saving: 'Saving…', saved: 'Saved. The lamp changes within 5 seconds.', notAllowed: 'This account is not allowed to change the settings.', badHours: 'Off time must be after on time.', netErr: 'Network error, try again.', white: 'White', red: 'Red',
+    ev: {demarrage: () => 'The farm started up', trop_haut: (n, v) => `${n} too high: ${v}`, trop_bas: (n, v) => `${n} too low: ${v}`, retour: (n, v) => `${n} back to normal: ${v}`, panne: () => 'A sensor stopped responding', panne_fin: () => 'All sensors responding again', lampe_allumee: () => 'Sunrise: the lamp turns on', lampe_eteinte: () => 'Sunset: the lamp turns off', reglages: () => 'New lamp settings'},
+    evol: 'How it changes', note: 'The yellow band is the ideal range for basil. Paris time.',
+    lead: 'The roots sit in fed, oxygenated water, an LED lamp stands in for the sun, and sensors keep an eye on everything. Basil today, other plants tomorrow, and maybe fish one day.',
+    why: 'Why', whyP: 'Urban farming grows food close to people, with little water and no soil. I wanted to understand it from the inside, on a small scale.',
+    how: 'How', howP: 'Deep water culture: 4 plants in an old aquarium, an air pump for oxygen, an LED lamp and an ESP32 watching over everything.',
+    learn: 'What I get out of it', learnP: 'Electronics, soldering, code, 3D printing, and growing data I will analyse with R.',
+    flow: 'The journey of a reading',
+    f1b: 'The sensors measure', f1p: 'Water, air, humidity and light, every 30 seconds.',
+    f2b: 'The ESP32 decides', f2p: 'It drives the lamp, keeps the exact time and sends an alert when a value goes wild.',
+    f3b: 'The site and Telegram share', f3p: 'One reading saved every 5 minutes for this site, alerts on my phone.',
+    hw: 'The hardware', status: 'Where I\'m at',
+    foot: 'A project by Nathan Mattio, agricultural engineering student at ESA Angers (France)',
+    demo: 'Preview with sample data: the real readings appear on the live site.', detail: 'Details: ',
+    loading: 'Waking the farm up…', noData: 'No reading yet', last: 'last reading: ',
+    online: m => m < 1 ? 'The farm is awake, reading just now' : `The farm is awake, last reading ${m} min ago`,
+    offline: m => `The farm hasn't answered for ${m < 120 ? m + ' min' : Math.round(m / 60) + ' h'}`,
+    mute: 'The sensor isn\'t answering', low: 'A bit too low', high: 'A bit too high', inside: 'Right in the ideal range', night: 'Lamp off: it\'s night time', lightLow: 'Not enough light to grow fast', lightOk: 'Plenty to grow well',
+    idealTxt: (a, b) => `ideal: ${a} to ${b}`,
     min: 'Minimum', avg: 'Average', max: 'Maximum', inZone: 'Time in the ideal range', inLight: 'Time in full light',
     empty: 'No readings for this period yet', ranges: ['24 h', '7 days', '30 days'],
-    mets: {eau: 'Water temperature', air: 'Air temperature', humidite: 'Air humidity', lux: 'Light received'},
-    materiel: [['ESP32 DevKitC','The brain, with wifi'],['DS18B20','Water temperature (waterproof probe)'],['DHT22','Air temperature and humidity'],['BH1750','Light reaching the plants'],['DS3231','Clock, keeps time even without power'],['ESP32-CAM','Photo of the day, and soon a timelapse'],['White + red LED bar','The lamp, modified so the ESP32 can drive it'],['MOSFET D4184','Switches the pump'],['Mini560','Turns the 16 V supply into 5 V'],['2.8" touchscreen','Display on site']],
-    etapes: [['Sensors soldered and tested','Water, air, humidity, light, clock'],['Telegram alerts','Hourly summary, alert when a value goes out of range'],['Readings online','Saved every 5 minutes, shown here'],['Lamp control','White and red set separately, 30-minute sunrise and sunset'],['Photo of the day','The camera will post one photo a day on this site'],['Sowing the basil','Then tracking its growth'],['Water level and pump','Automatic refilling'],['Aquaponics','Adding fish to the system']]
+    mets: {eau: 'Water', air: 'Air', humidite: 'Humidity', lux: 'Light'},
+    metsLong: {eau: 'Water temperature', air: 'Air temperature', humidite: 'Air humidity', lux: 'Light received'},
+    materiel: [['ESP32', 'the brain, with wifi'], ['DS18B20', 'the waterproof water probe'], ['DHT22', 'air temperature and humidity'], ['BH1750', 'the light reaching the plants'], ['DS3231', 'a clock that keeps time without power'], ['ESP32-CAM', 'the photo of the day'], ['White and red LED bar', 'a shop-bought lamp, modified so the ESP32 can drive it'], ['2.8" touchscreen', 'to run everything on site'], ['Mini560', 'turns the 16 V supply into 5 V']],
+    etapes: [['Sensors soldered and tested', 'water, air, humidity, light, clock'], ['Telegram alerts', 'an hourly summary, an alert when a value goes out of range'], ['Readings online', 'one every 5 minutes, shown here'], ['Lamp control', 'white and red set separately, gentle sunrise and sunset'], ['Touchscreen', '4 tabs to set everything on site'], ['Photo of the day', 'the camera posts to this site'], ['Sowing the basil', 'then tracking its growth'], ['Water level and pump', 'automatic refilling'], ['Aquaponics', 'maybe, one day, fish']],
+    faits: [
+      'Basil belongs to the mint family. Its smell comes from tiny oil pockets on the surface of the leaves: just rub one.',
+      'Below 10 °C, basil leaves turn black. It hates the cold, which is why the farm keeps watching the water and the air.',
+      'Here the roots have no soil. An air pump bubbles oxygen into the water for them, otherwise they would rot.',
+      'Leaves mostly absorb red and blue light and bounce green back: that is why they look green, and why the lamp has red LEDs.',
+      'Summer noon sunlight can go past 100,000 lux. A well-lit room is a few hundred lux: without a lamp, indoor basil stretches and turns pale.',
+      'The lamp is a shop-bought bar. I removed its little 8-pin chip so the ESP32 can set the white and the red separately.',
+      'The first ESP32 fried its 3.3 V regulator after a wiring mistake. I fixed it with micro-soldering, using a part salvaged from another board.',
+      'The water probe often misses its very first reading. The code retries up to 3 times before calling the sensor broken.',
+      'Every 5 seconds, the ESP32 checks this site\'s settings. Change the lamp here and it reacts on my desk almost straight away.'
+    ]
   }
 };
-const FAIT = [1, 1, 1, 1, 0, 0, 0, 0];   // 1 = étape faite
+const FAIT = [1, 1, 1, 1, 1, 0, 0, 0, 0];
 
-// Les 4 mesures : unité, zone idéale, limites physiques (au-delà = lecture fausse)
+// Les 4 mesures : unité, zone idéale, limites physiques, échelle de la jauge, couleur
 const METS = {
-  eau:      {unite:'°C', dec:1, ideal:[18,24], ok:[0,40], coul:'#23628A'},
-  air:      {unite:'°C', dec:1, ideal:[18,26], ok:[-10,50], coul:'#2E6B3E'},
-  humidite: {unite:'%', dec:0, ideal:[40,80], ok:[0,100], coul:'#5B6F2A'},
-  lux:      {unite:'lux', dec:0, ideal:[10000,30000], ok:[0,120000], coul:'#A8650B'}
+  eau:      {unite: '°C', dec: 1, ideal: [18, 24], ok: [0, 40], echelle: [10, 32], coul: '#3A86C4'},
+  air:      {unite: '°C', dec: 1, ideal: [18, 26], ok: [-10, 50], echelle: [10, 35], coul: '#4E8F3A'},
+  humidite: {unite: '%', dec: 0, ideal: [40, 80], ok: [0, 100], echelle: [0, 100], coul: '#2F9C8F'},
+  lux:      {unite: 'lux', dec: 0, ideal: [10000, 30000], ok: [0, 120000], echelle: [1, 100000], log: true, coul: '#E79A1E'}
 };
-const RANGES = [['24h',1,5],['7j',7,30],['30j',30,120]]; // id, jours, minutes par point
+const RANGES = [['24h', 1, 5], ['7j', 7, 30], ['30j', 30, 120]];
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
-// Langue : choix enregistré, sinon celle du navigateur
 let lang = 'fr';
 try { lang = localStorage.getItem('langue') || ''; } catch (e) {}
 if (lang !== 'fr' && lang !== 'en') lang = (navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en';
 const T = () => TXT[lang];
 const LOC = () => lang === 'fr' ? 'fr-FR' : 'en-GB';
 const fmt = (v, m) => v == null ? '–' : Number(v).toLocaleString(LOC(), {minimumFractionDigits: m.dec || 0, maximumFractionDigits: m.dec || 0});
-const heure = d => d.toLocaleString(LOC(), {timeZone:'Europe/Paris', weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+const heure = d => d.toLocaleString(LOC(), {timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+const heureCourte = m => new Date(2000, 0, 1, Math.floor(m / 60), m % 60).toLocaleTimeString(LOC(), {hour: '2-digit', minute: '2-digit'});
 
-let donnees = [];
-let demo = false, erreur = '';
-let range = '24h', metric = 'eau';
+let donnees = [], demo = false, erreur = '';
+let range = '24h', metric = 'eau', faitIndex = Math.floor(Math.random() * 9);
 
+// ---------- textes fixes ----------
 function textes() {
+  const t = T();
   document.documentElement.lang = lang;
-  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T()[el.dataset.t]; });
+  document.querySelectorAll('[data-t]').forEach(el => { if (typeof t[el.dataset.t] === 'string') el.textContent = t[el.dataset.t]; });
+  $('intro').innerHTML = esc(t.introA) + '<span class="surligne">' + esc(t.introB) + '</span>' + esc(t.introC);
   $('btnFr').setAttribute('aria-pressed', lang === 'fr');
   $('btnEn').setAttribute('aria-pressed', lang === 'en');
-  $('materiel').innerHTML = T().materiel.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
-  $('etapes').innerHTML = T().etapes.map((e, i) => `<li class="card ${FAIT[i] ? 'fait' : ''}"><b>${FAIT[i] ? '✓ ' : ''}${e[0]}</b><span>${e[1]}</span></li>`).join('');
-  $('demo').textContent = T().demo + (erreur ? ` (${T().detail}${erreur})` : '');
+  $('materiel').innerHTML = t.materiel.map(r => `<li><b>${esc(r[0])}</b>${esc(r[1])}</li>`).join('');
+  $('etapes').innerHTML = t.etapes.map((e, i) => `<li class="${FAIT[i] ? '' : 'afaire'}"><span class="case">${FAIT[i] ? '☑' : '☐'}</span><div><b>${esc(e[0])}</b><small>${esc(e[1])}</small></div></li>`).join('');
+  $('demo').textContent = t.demo + (erreur ? ` (${t.detail}${erreur})` : '');
+  $('anecdote').textContent = t.faits[faitIndex % t.faits.length];
 }
-
 function changerLangue(l) {
   lang = l;
   try { localStorage.setItem('langue', l); } catch (e) {}
-  textes(); etat(); cartes(); boutons(); dessiner(); journal(); afficherPhoto(); majCompte();
+  textes(); etat(); jauges(); lampeScene(); boutons(); dessiner(); journal(); afficherPhoto(); majCompte();
+}
+function cocher(n) {
+  $('r' + n).classList.add('ok');
+  if ([1, 2, 3, 4].every(i => $('r' + i).classList.contains('ok'))) setTimeout(() => { $('reveil').hidden = true; }, 1600);
 }
 
-// Enlève les valeurs impossibles (capteur qui a mal lu)
+// ---------- lecture de la base ----------
 function nettoyer(rows) {
   return rows.map(r => {
     const o = {t: new Date(r.created_at), blanc: r.blanc, rouge: r.rouge};
-    for (const k in METS) {
-      const v = r[k], [a, b] = METS[k].ok;
-      o[k] = (typeof v === 'number' && v >= a && v <= b) ? v : null;
-    }
+    for (const k in METS) { const v = r[k], [a, b] = METS[k].ok; o[k] = (typeof v === 'number' && v >= a && v <= b) ? v : null; }
     return o;
   });
 }
-
-// Lit la base Supabase par paquets de 1000 lignes
 async function charger(jours) {
   const depuis = new Date(Date.now() - jours * 864e5).toISOString();
   let tout = [], offset = 0;
@@ -460,124 +516,245 @@ async function charger(jours) {
   }
   return nettoyer(tout);
 }
-
-// Données d'exemple, seulement si la base est injoignable (aperçu)
 function exemple() {
   const rows = [], now = Date.now();
   for (let i = 30 * 288; i >= 0; i--) {
     const t = new Date(now - i * 3e5), h = t.getHours() + t.getMinutes() / 60;
     const jour = h >= 7 && h < 23, s = Math.sin((h - 9) / 24 * 2 * Math.PI);
-    rows.push({t, eau: 20.5 + 1.1 * s + 0.1 * Math.sin(i / 9), air: 22 + 2 * s + 0.3 * Math.sin(i / 7),
-      humidite: 52 - 7 * s + 1.5 * Math.sin(i / 11), lux: jour ? 16000 + 2500 * Math.sin(i / 13) : 40, blanc: jour ? 100 : 0, rouge: jour ? 100 : 0});
+    rows.push({t, eau: 20.5 + 1.1 * s + 0.1 * Math.sin(i / 9), air: 22 + 2 * s + 0.3 * Math.sin(i / 7), humidite: 52 - 7 * s + 1.5 * Math.sin(i / 11), lux: jour ? 14000 + 2500 * Math.sin(i / 13) : 40, blanc: jour ? 100 : 0, rouge: jour ? 100 : 0});
   }
   return rows;
 }
 
-// ===== Photo du jour =====
-let photo = null;
-async function chargerPhoto() {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/photos?select=created_at,fichier&order=created_at.desc&limit=1`, {headers: {apikey: SUPABASE_CLE}});
-  if (!r.ok) throw new Error('erreur ' + r.status);
-  const l = await r.json();
-  return l.length ? {t: new Date(l[0].created_at), url: `${SUPABASE_URL}/storage/v1/object/public/photos/${encodeURIComponent(l[0].fichier)}`} : null;
-}
-function afficherPhoto() {
-  if (!photo) { $('photo').hidden = true; return; }
-  $('photo').hidden = false;
-  if ($('photoImg').getAttribute('src') !== photo.url) $('photoImg').src = photo.url;
-  $('photoLien').href = photo.url;
-  $('photoImg').alt = T().photoAlt;
-  $('photoDate').textContent = T().taken + heure(photo.t);
+// ---------- état de la ferme ----------
+function etat() {
+  const der = donnees[donnees.length - 1], t = T();
+  if (!der) { $('etatTxt').textContent = donnees.chargees ? t.noData : t.loading; $('maj').textContent = ''; return; }
+  const min = Math.round((Date.now() - der.t) / 6e4), vivant = min <= 12;
+  $('etatPoint').classList.toggle('vivant', vivant);
+  $('etatTxt').textContent = vivant ? t.online(min) : t.offline(min);
+  $('maj').textContent = t.last + heure(der.t);
 }
 
-// ===== Journal des événements =====
+// ---------- les jauges ----------
+function position(k, v) {
+  const m = METS[k], [a, b] = m.echelle;
+  if (m.log) return Math.max(0, Math.min(1, Math.log10(Math.max(v, 1)) / Math.log10(b)));
+  return Math.max(0, Math.min(1, (v - a) / (b - a)));
+}
+function jauges() {
+  const der = donnees[donnees.length - 1] || {}, t = T();
+  if (!$('jauges').children.length) {
+    $('jauges').innerHTML = Object.keys(METS).map(k => `<div class="jauge note" id="j_${k}"><div class="haut"><h3></h3><span class="val"></span></div><div class="piste"><div class="ideal"></div><div class="rempli" style="width:0"></div></div><div class="graduation"><span></span><span></span></div><p class="verdict"></p></div>`).join('');
+  }
+  for (const k in METS) {
+    const m = METS[k], v = der[k], el = $('j_' + k);
+    el.querySelector('h3').textContent = t.mets[k];
+    el.querySelector('.val').innerHTML = v == null ? '–' : `${esc(fmt(v, m))}<small>${m.unite}</small>`;
+    const g = position(k, m.ideal[0]), d = position(k, m.ideal[1]), ideal = el.querySelector('.ideal');
+    ideal.style.left = (g * 100) + '%'; ideal.style.width = ((d - g) * 100) + '%';
+    const rempli = el.querySelector('.rempli');
+    rempli.style.background = m.coul;
+    rempli.style.width = v == null ? '0' : (position(k, v) * 100) + '%';
+    const gr = el.querySelectorAll('.graduation span');
+    gr[0].textContent = m.log ? '1 lux' : fmt(m.echelle[0], {dec: 0}) + ' ' + m.unite;
+    gr[1].textContent = t.idealTxt(fmt(m.ideal[0], {dec: 0}), fmt(m.ideal[1], {dec: 0}) + ' ' + m.unite);
+    const vd = el.querySelector('.verdict');
+    let txt = t.mute, cls = 'ko';
+    if (v != null) {
+      if (k === 'lux') { if (v < 200) { txt = t.night; cls = ''; } else if (v < m.ideal[0]) { txt = t.lightLow; cls = ''; } else { txt = t.lightOk; cls = 'ok'; } }
+      else if (v < m.ideal[0]) txt = t.low;
+      else if (v > m.ideal[1]) txt = t.high;
+      else { txt = t.inside; cls = 'ok'; }
+    }
+    vd.textContent = txt; vd.className = 'verdict ' + cls;
+  }
+}
+
+// ---------- la lampe, dessinée en direct ----------
+let reg = null;
+function niveauLampe() {
+  // le même calcul que l'ESP32, à partir des réglages et de l'heure de Paris
+  if (!reg) { const d = donnees[donnees.length - 1]; return d && d.blanc != null ? {b: d.blanc, r: d.rouge} : null; }
+  if (reg.mode === 'manuel') return {b: reg.manuel_blanc, r: reg.manuel_rouge};
+  const p = new Date().toLocaleTimeString('en-GB', {timeZone: 'Europe/Paris', hour12: false}).split(':').map(Number);
+  const m = p[0] * 60 + p[1] + p[2] / 60, tr = Math.max(1, reg.transition);
+  let part = 0;
+  if (m >= reg.debut && m < reg.fin) part = m < reg.debut + tr ? (m - reg.debut) / tr : m > reg.fin - tr ? (reg.fin - m) / tr : 1;
+  return {b: Math.round(reg.blanc * part), r: Math.round(reg.rouge * part)};
+}
+function melange(b, r) {
+  const pr = r / ((b + r) || 1);
+  return `rgb(255,${Math.round(241 - 120 * pr)},${Math.round(201 - 110 * pr)})`;
+}
+function lampeScene() {
+  const n = niveauLampe(), t = T(), bulle = $('bulleLampe');
+  if (!n) { bulle.hidden = true; return; }
+  const pct = Math.max(n.b, n.r), allumee = pct > 0, couleur = melange(n.b, n.r);
+  $('cone').setAttribute('opacity', allumee ? (0.15 + 0.85 * pct / 100).toFixed(2) : '0');
+  $('haloC1').setAttribute('stop-color', couleur); $('haloC2').setAttribute('stop-color', couleur);
+  $('barreLed').setAttribute('fill', allumee ? couleur : '#5A6266');
+  $('nuit').setAttribute('opacity', allumee ? '0' : '0.85');
+  $('etoiles').setAttribute('opacity', allumee ? '0' : '1');
+  bulle.hidden = false;
+  if (allumee) {
+    $('lampeTitre').textContent = t.lampNow;
+    $('lampePct').textContent = pct + ' %';
+    $('lampeDetail').textContent = (reg && reg.mode === 'manuel' ? t.manualOn : '') + t.lampDetail(n.b, n.r);
+  } else {
+    $('lampeTitre').textContent = t.lampOffTitle;
+    $('lampePct').textContent = t.lampOff;
+    $('lampeDetail').textContent = reg && reg.mode !== 'manuel' ? t.lampBackAt(heureCourte(reg.debut)) : '';
+  }
+}
+
+// ---------- la courbe ----------
+function boutons() {
+  $('ranges').innerHTML = RANGES.map((r, i) => `<button type="button" data-r="${r[0]}" aria-pressed="${r[0] === range}">${T().ranges[i]}</button>`).join('');
+  $('mets').innerHTML = Object.keys(METS).map(k => `<button type="button" data-m="${k}" aria-pressed="${k === metric}">${esc(T().metsLong[k])}</button>`).join('');
+}
+function serie() {
+  const [, jours, pas] = RANGES.find(r => r[0] === range);
+  const fin = Date.now(), debut = fin - jours * 864e5, ms = pas * 6e4;
+  const n = Math.ceil((fin - debut) / ms), som = new Array(n).fill(0), cnt = new Array(n).fill(0);
+  for (const d of donnees) { const v = d[metric]; if (v == null || d.t < debut) continue; const i = Math.min(n - 1, Math.floor((d.t - debut) / ms)); som[i] += v; cnt[i]++; }
+  const pts = [];
+  for (let i = 0; i < n; i++) if (cnt[i]) pts.push({t: debut + (i + 0.5) * ms, v: som[i] / cnt[i]});
+  return {pts, debut, fin, ms};
+}
+let courant = null;
+function dessiner() {
+  const svg = $('chart'), W = svg.clientWidth, H = 300, m = METS[metric];
+  if (!W) return;
+  const {pts, debut, fin, ms} = serie();
+  courant = {pts, debut, fin, W};
+  const L = 54, R = 14, T0 = 14, B = 34, vals = pts.map(p => p.v);
+  let lo = Math.min(m.ideal[0], ...vals), hi = Math.max(m.ideal[1], ...vals);
+  if (metric === 'lux') lo = 0; else { const pad = (hi - lo) * 0.1 || 1; lo -= pad; hi += pad; }
+  const x = t => L + (t - debut) / (fin - debut) * (W - L - R), y = v => T0 + (1 - (v - lo) / (hi - lo)) * (H - T0 - B);
+  courant.x = x; courant.y = y;
+  let s = `<rect x="${L}" width="${W - L - R}" y="${y(m.ideal[1])}" height="${y(m.ideal[0]) - y(m.ideal[1])}" fill="#FFE86B" fill-opacity=".55"/>`;
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4, yy = y(v); s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="currentColor" stroke-opacity=".12" stroke-dasharray="4 5"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end">${esc(fmt(v, {dec: metric === 'lux' || metric === 'humidite' ? 0 : 1}))}</text>`; }
+  const nbT = W < 500 ? 3 : 5;
+  for (let k = 0; k <= nbT; k++) {
+    const t = debut + (fin - debut) * k / nbT, d = new Date(t);
+    const lab = range === '24h' ? d.toLocaleTimeString(LOC(), {timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit'}) : d.toLocaleDateString(LOC(), {timeZone: 'Europe/Paris', day: 'numeric', month: 'short'});
+    s += `<text x="${x(t)}" y="${H - 10}" text-anchor="${k === 0 ? 'start' : k === nbT ? 'end' : 'middle'}">${lab}</text>`;
+  }
+  let path = '', prev = null;
+  for (const p of pts) { path += (prev && p.t - prev.t <= ms * 3 ? 'L' : 'M') + x(p.t).toFixed(1) + ' ' + y(p.v).toFixed(1); prev = p; }
+  if (pts.length) s += `<path d="${path}" fill="none" stroke="${m.coul}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" style="filter:url(#crayon)"/>`;
+  else s += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" style="font:20px Kalam,cursive">${esc(T().empty)}</text>`;
+  s += `<g id="curseur" style="display:none"><line id="cl" y1="${T0}" y2="${H - B}" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 3"/><circle id="cc" r="6" fill="${m.coul}" stroke="#fff" stroke-width="2"/></g>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
+  svg.setAttribute('aria-label', `${T().metsLong[metric]}, ${T().ranges[RANGES.findIndex(r => r[0] === range)]}`);
+  const t = T(), unite = ' ' + m.unite;
+  if (vals.length) {
+    const mi = Math.min(...vals), ma = Math.max(...vals), moy = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const dans = vals.filter(v => v >= m.ideal[0] && v <= m.ideal[1]).length / vals.length;
+    $('stats').innerHTML = [[t.min, fmt(mi, m) + unite], [t.avg, fmt(moy, m) + unite], [t.max, fmt(ma, m) + unite], [metric === 'lux' ? t.inLight : t.inZone, Math.round(dans * 100) + ' %']].map(a => `<div><span>${a[0]}</span><b>${esc(a[1])}</b></div>`).join('');
+  } else $('stats').innerHTML = '';
+}
+function survol(e) {
+  if (!courant || !courant.pts.length) return;
+  const box = $('chart').getBoundingClientRect(), px = e.clientX - box.left;
+  const t = courant.debut + (px - 54) / (courant.W - 68) * (courant.fin - courant.debut);
+  let best = courant.pts[0];
+  for (const p of courant.pts) if (Math.abs(p.t - t) < Math.abs(best.t - t)) best = p;
+  const cx = courant.x(best.t), cy = courant.y(best.v), m = METS[metric];
+  $('curseur').style.display = '';
+  $('cl').setAttribute('x1', cx); $('cl').setAttribute('x2', cx); $('cc').setAttribute('cx', cx); $('cc').setAttribute('cy', cy);
+  const tip = $('tip'); tip.style.display = 'block';
+  tip.textContent = `${fmt(best.v, m)} ${m.unite} · ${heure(new Date(best.t))}`;
+  tip.style.left = Math.max(80, Math.min(courant.W - 80, cx)) + 'px'; tip.style.top = cy + 'px';
+}
+function quitter() { $('tip').style.display = 'none'; const c = $('curseur'); if (c) c.style.display = 'none'; }
+
+// ---------- les photos ----------
+let photo = null, photoSel = -1, lecture = null, nbGalerie = 0;
+async function chargerPhoto() {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/photos?select=created_at,fichier&order=created_at.desc&limit=120`, {headers: {apikey: SUPABASE_CLE}});
+  if (!r.ok) throw new Error('erreur ' + r.status);
+  const l = await r.json();
+  if (!l.length) return null;
+  return l.reverse().map(p => ({t: new Date(p.created_at), url: `${SUPABASE_URL}/storage/v1/object/public/photos/${encodeURIComponent(p.fichier)}`}));
+}
+function montrerPhoto(i) {
+  if (!photo) return;
+  photoSel = Math.max(0, Math.min(photo.length - 1, i));
+  const p = photo[photoSel];
+  if ($('photoImg').getAttribute('src') !== p.url) $('photoImg').src = p.url;
+  $('photoLien').href = p.url; $('photoImg').alt = T().photoAlt;
+  $('photoDate').textContent = T().taken + heure(p.t);
+  $('photoN').textContent = T().photoN(photoSel + 1, photo.length);
+  $('galerie').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === photoSel));
+}
+function afficherPhoto() {
+  const a = !!photo;
+  $('photoLien').hidden = !a; $('photoVide').hidden = a; $('galerie').hidden = !a;
+  $('btnLecture').hidden = !a || photo.length < 2;
+  if (!a) { $('photoDate').textContent = ''; $('photoN').textContent = ''; return; }
+  $('btnLecture').textContent = lecture ? T().pause : T().play;
+  const neuf = photo.length !== nbGalerie;
+  if (neuf) {
+    $('galerie').innerHTML = photo.map((p, k) => `<button type="button" role="listitem" data-i="${k}"><img loading="lazy" src="${esc(p.url)}" alt=""><span>${esc(p.t.toLocaleDateString(LOC(), {timeZone: 'Europe/Paris', day: 'numeric', month: 'short'}))}</span></button>`).join('');
+    nbGalerie = photo.length; $('galerie').scrollLeft = $('galerie').scrollWidth;
+  }
+  montrerPhoto(photoSel < 0 || neuf ? photo.length - 1 : photoSel);
+}
+function basculerLecture() {
+  if (lecture) { clearInterval(lecture); lecture = null; afficherPhoto(); return; }
+  let i = 0; montrerPhoto(0);
+  lecture = setInterval(() => { i++; if (i >= photo.length) { clearInterval(lecture); lecture = null; afficherPhoto(); return; } montrerPhoto(i); }, 500);
+  $('btnLecture').textContent = T().pause;
+}
+
+// ---------- le journal ----------
 let evenements = null;
 async function chargerEvenements() {
-  const url = `${SUPABASE_URL}/rest/v1/evenements?select=created_at,type,mesure,valeur&order=created_at.desc&limit=15`;
-  const r = await fetch(url, {headers: {apikey: SUPABASE_CLE}});
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/evenements?select=created_at,type,mesure,valeur&order=created_at.desc&limit=12`, {headers: {apikey: SUPABASE_CLE}});
   if (!r.ok) throw new Error('erreur ' + r.status);
   return (await r.json()).map(e => ({...e, t: new Date(e.created_at)}));
 }
 function evenementsExemple() {
   const h = n => ({t: new Date(Date.now() - n * 36e5)});
-  return [{...h(2), type: 'retour', mesure: 'eau', valeur: 25.9}, {...h(2.1), type: 'trop_haut', mesure: 'eau', valeur: 26.4}, {...h(30), type: 'demarrage'}];
+  return [{...h(2), type: 'retour', mesure: 'eau', valeur: 25.9}, {...h(2.1), type: 'trop_haut', mesure: 'eau', valeur: 26.4}, {...h(9), type: 'lampe_allumee'}, {...h(30), type: 'demarrage'}];
 }
-const COUL_EV = {reglages: '#2E6B3E', lampe_allumee: '#C9861A', lampe_eteinte: '#56645A', demarrage: '#23628A', trop_haut: '#C9861A', trop_bas: '#C9861A', panne: '#B3261E', retour: '#2E8B4A', panne_fin: '#2E8B4A'};
+const COUL_EV = {reglages: '#1F3A8F', lampe_allumee: '#E79A1E', lampe_eteinte: '#5F656B', demarrage: '#3A86C4', trop_haut: '#D9434A', trop_bas: '#D9434A', panne: '#D9434A', retour: '#4E8F3A', panne_fin: '#4E8F3A'};
 function journal() {
   if (!evenements) return;
   $('journal').hidden = false;
-  if (!evenements.length) { $('evs').innerHTML = `<p class="note">${T().evNone}</p>`; return; }
+  if (!evenements.length) { $('evs').innerHTML = `<p class="petit">${esc(T().evNone)}</p>`; return; }
   $('evs').innerHTML = evenements.map(e => {
-    const f = T().ev[e.type];
-    if (!f) return '';
-    const m = METS[e.mesure];
-    const nom = m ? T().mets[e.mesure] : '';
-    const val = m && e.valeur != null ? fmt(e.valeur, m) + ' ' + m.unite : '';
-    return `<div class="ev"><time>${esc(heure(e.t))}</time><span><i style="background:${COUL_EV[e.type] || '#9AA59C'}"></i>${esc(f(nom, val))}</span></div>`;
+    const f = T().ev[e.type]; if (!f) return '';
+    const m = METS[e.mesure], nom = m ? T().metsLong[e.mesure] : '', val = m && e.valeur != null ? fmt(e.valeur, m) + ' ' + m.unite : '';
+    return `<div class="entree"><time>${esc(heure(e.t))}</time><span><i style="background:${COUL_EV[e.type] || '#9AA59C'}"></i>${esc(f(nom, val))}</span></div>`;
   }).join('');
 }
 
-function etat() {
-  const der = donnees[donnees.length - 1];
-  if (!der) { $('etatTxt').textContent = donnees.chargees ? T().noData : T().loading; $('maj').textContent = ''; return; }
-  const min = Math.round((Date.now() - der.t) / 6e4);
-  const enLigne = min <= 12;
-  $('etatDot').style.background = enLigne ? '#2E8B4A' : '#C9861A';
-  $('etatTxt').textContent = enLigne ? T().online(min) : T().offline(min);
-  $('maj').textContent = T().last + heure(der.t);
-}
-
-function cartes() {
-  const der = donnees[donnees.length - 1] || {};
-  $('live').innerHTML = Object.entries(METS).map(([k, m]) => {
-    const v = der[k], t = T();
-    const zone = ' (' + t.ideal + ' ' + fmt(m.ideal[0], m) + ' ' + t.to + ' ' + fmt(m.ideal[1], m) + ')';
-    let txt = t.mute, cls = 'ko';
-    if (v != null) {
-      if (k === 'lux' && v < 200) { txt = t.night; cls = ''; }
-      else if (v < m.ideal[0]) txt = t.low + zone;
-      else if (v > m.ideal[1]) txt = t.high + zone;
-      else { txt = t.inside; cls = 'ok'; }
-    }
-    return `<div class="card"><span class="lab">${t.mets[k]}</span><span class="val num" style="color:${k === 'eau' ? 'var(--water)' : k === 'lux' ? 'var(--sun)' : 'var(--ink)'}">${esc(fmt(v, m))} <small style="font-size:22px">${m.unite}</small></span><span class="zone ${cls}">${txt}</span></div>`;
-  }).join('') + carteLampe(der);
-}
-
-// ===== Réglages de la lampe (lecture publique, modification par Nathan seulement) =====
-let reg = null;          // réglages actuels, lus dans la table "reglages"
-let session = null;      // connexion de Nathan
+// ---------- réglages (lecture publique, modification par Nathan seulement) ----------
+let session = null;
 try { session = JSON.parse(localStorage.getItem('session') || 'null'); } catch (e) {}
 const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const enMin = v => { const [h, m] = v.split(':').map(Number); return h * 60 + m; };
-function nuitTexte() {
-  const d = new Date(2000, 0, 1, Math.floor(reg.debut / 60), reg.debut % 60);
-  const h = d.toLocaleTimeString(LOC(), {hour: '2-digit', minute: '2-digit'});
-  return lang === 'fr' ? `Nuit : rallumage à ${h}` : `Night: back on at ${h}`;
-}
 async function chargerReglages() {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/reglages?id=eq.1&select=*`, {headers: {apikey: SUPABASE_CLE}});
   if (!r.ok) throw new Error('erreur ' + r.status);
   const l = await r.json();
   return l[0] || null;
 }
-function garderSession(s) {
-  session = s;
-  try { s ? localStorage.setItem('session', JSON.stringify(s)) : localStorage.removeItem('session'); } catch (e) {}
-  majCompte();
-}
+function garderSession(s) { session = s; try { s ? localStorage.setItem('session', JSON.stringify(s)) : localStorage.removeItem('session'); } catch (e) {} majCompte(); }
 async function authentifier(corps, type) {
   const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${type}`, {method: 'POST', headers: {apikey: SUPABASE_CLE, 'Content-Type': 'application/json'}, body: JSON.stringify(corps)});
   if (!r.ok) return null;
   const j = await r.json();
   return {access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || (Date.now() / 1000 + j.expires_in)};
 }
-// Donne un jeton valable, en le renouvelant si besoin
 async function jeton() {
   if (!session) return null;
   if (session.expires_at * 1000 > Date.now() + 60000) return session.access_token;
   const s = await authentifier({refresh_token: session.refresh_token}, 'refresh_token');
-  garderSession(s);
-  return s ? s.access_token : null;
+  garderSession(s); return s ? s.access_token : null;
 }
 function majCompte() {
   $('btnCompte').textContent = session ? T().settingsNav : T().login;
@@ -585,22 +762,13 @@ function majCompte() {
   if (session) remplirReglages();
 }
 function modeChoisi() { return $('modes').querySelector('[aria-pressed=true]').dataset.mode; }
-function choisirMode(m) {
-  $('modes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
-  $('blocAuto').hidden = m !== 'auto';
-  $('blocManuel').hidden = m !== 'manuel';
-}
-function afficherCurseurs() {
-  [['blanc', 'vBlanc'], ['rouge', 'vRouge'], ['mBlanc', 'vMBlanc'], ['mRouge', 'vMRouge']].forEach(([i, v]) => $(v).textContent = $(i).value + ' %');
-}
+function choisirMode(m) { $('modes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m)); $('blocAuto').hidden = m !== 'auto'; $('blocManuel').hidden = m !== 'manuel'; }
+function afficherCurseurs() { [['blanc', 'vBlanc'], ['rouge', 'vRouge'], ['mBlanc', 'vMBlanc'], ['mRouge', 'vMRouge']].forEach(([i, v]) => $(v).textContent = $(i).value + ' %'); }
 function remplirReglages() {
   if (!reg) return;
   choisirMode(reg.mode);
-  $('debut').value = hhmm(reg.debut);
-  $('fin').value = hhmm(reg.fin % 1440);
-  $('transition').value = String(reg.transition);
-  $('blanc').value = reg.blanc; $('rouge').value = reg.rouge;
-  $('mBlanc').value = reg.manuel_blanc; $('mRouge').value = reg.manuel_rouge;
+  $('debut').value = hhmm(reg.debut); $('fin').value = hhmm(reg.fin % 1440); $('transition').value = String(reg.transition);
+  $('blanc').value = reg.blanc; $('rouge').value = reg.rouge; $('mBlanc').value = reg.manuel_blanc; $('mRouge').value = reg.manuel_rouge;
   afficherCurseurs();
 }
 function message(id, txt, ok) { const e = $(id); e.textContent = txt; e.className = 'msg ' + (ok ? 'ok' : 'ko'); }
@@ -615,123 +783,39 @@ async function enregistrer() {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/reglages?id=eq.1`, {method: 'PATCH', headers: {apikey: SUPABASE_CLE, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', Prefer: 'return=representation'}, body: JSON.stringify(corps)});
     const l = r.ok ? await r.json() : [];
     if (!l.length) { message('msgReglages', T().notAllowed, false); return; }
-    reg = l[0];
-    message('msgReglages', T().saved, true);
-    cartes();
+    reg = l[0]; message('msgReglages', T().saved, true); lampeScene();
   } catch (e) { message('msgReglages', T().netErr, false); }
 }
 
-// La carte de la lampe : blanc et rouge pilotés par l'ESP32
-function carteLampe(der) {
-  const t = T(), b = der.blanc, r = der.rouge;
-  let val, txt, cls = '';
-  if (b == null || r == null) { val = '–'; txt = t.lampNone; }
-  else if (b === 0 && r === 0) { val = t.lampOff; txt = reg ? nuitTexte() : t.lampNight; }
-  else { val = Math.max(b, r) + ' <small style="font-size:22px">%</small>'; txt = `${reg && reg.mode === 'manuel' ? t.manualOn + ' · ' : ''}${t.white} ${b} % · ${t.red} ${r} %`; cls = 'ok'; }
-  return `<div class="card"><span class="lab">${t.lamp}</span><span class="val num" style="color:var(--sun)">${val}</span><span class="zone ${cls}">${esc(txt)}</span></div>`;
-}
+// ---------- le dessin de la ferme ----------
+(function () {
+  let p = '', r = '', b = '';
+  [158, 238, 318, 398].forEach((cx, i) => {
+    const d = i % 2 * 14;
+    p += `<path d="M${cx} 228 C ${cx - 4} 200 ${cx + 4} 175 ${cx} ${150 + d}" stroke="#2F6B2A" stroke-width="4" fill="none"/>`;
+    [[-30, 166, -32, 24], [30, 168, 30, 24], [-21, 138, -22, 20], [21, 140, 22, 20], [0, 118, 0, 16]].forEach(([dx, yy, rot, rx]) => {
+      p += `<ellipse cx="${cx + dx}" cy="${yy + d}" rx="${rx}" ry="${rx * 0.55}" transform="rotate(${rot} ${cx + dx} ${yy + d})" fill="${dx ? '#5FA548' : '#86C46A'}" fill-opacity=".9" stroke="#2F6B2A" stroke-width="1.6"/>`;
+    });
+    for (let k = -2; k <= 2; k++) r += `<path d="M${cx + k * 4} 242 q ${k * 7} 44 ${k * 3} ${80 + Math.abs(k) * 12}"/>`;
+  });
+  for (let k = 0; k < 16; k++) { const cy = 262 + (k * 37) % 130; b += `<circle cx="${120 + (k * 53) % 320}" cy="${cy}" r="${2 + k % 4}"><animate attributeName="cy" values="${cy};250" dur="${3 + k % 3}s" repeatCount="indefinite"/></circle>`; }
+  $('plantes').innerHTML = `<g filter="url(#aquarelle)">${p}</g>`;
+  $('racines').innerHTML = r;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('bulles').innerHTML = b;
+})();
 
-function boutons() {
-  $('ranges').innerHTML = RANGES.map((r, i) => `<button type="button" data-r="${r[0]}" aria-pressed="${r[0] === range}">${T().ranges[i]}</button>`).join('');
-  $('mets').innerHTML = Object.keys(METS).map(k => `<button type="button" data-m="${k}" aria-pressed="${k === metric}">${T().mets[k]}</button>`).join('');
-}
-
-// Regroupe les mesures en points (moyenne par tranche) pour la période choisie
-function serie() {
-  const [, jours, pas] = RANGES.find(r => r[0] === range);
-  const fin = Date.now(), debut = fin - jours * 864e5, ms = pas * 6e4;
-  const n = Math.ceil((fin - debut) / ms), som = new Array(n).fill(0), cnt = new Array(n).fill(0);
-  for (const d of donnees) {
-    const v = d[metric]; if (v == null || d.t < debut) continue;
-    const i = Math.min(n - 1, Math.floor((d.t - debut) / ms));
-    som[i] += v; cnt[i]++;
-  }
-  const pts = [];
-  for (let i = 0; i < n; i++) if (cnt[i]) pts.push({t: debut + (i + 0.5) * ms, v: som[i] / cnt[i]});
-  return {pts, debut, fin, ms};
-}
-
-let courant = null;
-function dessiner() {
-  const svg = $('chart'), W = svg.clientWidth, H = 300, m = METS[metric];
-  if (!W) return;
-  const {pts, debut, fin, ms} = serie();
-  courant = {pts, debut, fin, W};
-  const L = 52, R = 14, T0 = 14, B = 34;
-  const vals = pts.map(p => p.v);
-  let lo = Math.min(m.ideal[0], ...vals), hi = Math.max(m.ideal[1], ...vals);
-  if (metric === 'lux') { lo = 0; } else { const pad = (hi - lo) * 0.1 || 1; lo -= pad; hi += pad; }
-  const x = t => L + (t - debut) / (fin - debut) * (W - L - R);
-  const y = v => T0 + (1 - (v - lo) / (hi - lo)) * (H - T0 - B);
-  courant.x = x; courant.y = y;
-  let s = '';
-  for (let k = 0; k <= 4; k++) {
-    const v = lo + (hi - lo) * k / 4, yy = y(v);
-    s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="var(--soft)"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end">${esc(fmt(v, {dec: metric === 'lux' || metric === 'humidite' ? 0 : 1}))}</text>`;
-  }
-  s += `<rect x="${L}" width="${W - L - R}" y="${y(m.ideal[1])}" height="${y(m.ideal[0]) - y(m.ideal[1])}" fill="#2E6B3E" fill-opacity=".09"/>`;
-  const nbT = W < 500 ? 3 : 5;
-  for (let k = 0; k <= nbT; k++) {
-    const t = debut + (fin - debut) * k / nbT, d = new Date(t);
-    const lab = range === '24h' ? d.toLocaleTimeString(LOC(), {timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit'})
-      : d.toLocaleDateString(LOC(), {timeZone:'Europe/Paris', day:'numeric', month:'short'});
-    s += `<text x="${x(t)}" y="${H - 10}" text-anchor="${k === 0 ? 'start' : k === nbT ? 'end' : 'middle'}">${lab}</text>`;
-  }
-  // la courbe, coupée là où il manque des mesures
-  let path = '', prev = null;
-  for (const p of pts) {
-    path += (prev && p.t - prev.t <= ms * 3 ? 'L' : 'M') + x(p.t).toFixed(1) + ' ' + y(p.v).toFixed(1);
-    prev = p;
-  }
-  if (pts.length) s += `<path d="${path}" fill="none" stroke="${m.coul}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-  else s += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">${T().empty}</text>`;
-  s += `<g id="curseur" style="display:none"><line id="cl" y1="${T0}" y2="${H - B}" stroke="var(--mute)" stroke-dasharray="3 3"/><circle id="cc" r="5" fill="${m.coul}" stroke="var(--card)" stroke-width="2"/></g>`;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.innerHTML = s;
-  svg.setAttribute('aria-label', `${T().mets[metric]}, ${T().ranges[RANGES.findIndex(r => r[0] === range)]}`);
-  // statistiques
-  const unite = ' ' + m.unite, t = T();
-  if (vals.length) {
-    const mi = Math.min(...vals), ma = Math.max(...vals), moy = vals.reduce((a, b) => a + b, 0) / vals.length;
-    const dans = vals.filter(v => v >= m.ideal[0] && v <= m.ideal[1]).length / vals.length;
-    $('stats').innerHTML = [[t.min, fmt(mi, m) + unite], [t.avg, fmt(moy, m) + unite], [t.max, fmt(ma, m) + unite],
-      [metric === 'lux' ? t.inLight : t.inZone, Math.round(dans * 100) + ' %']]
-      .map(a => `<div><span>${a[0]}</span><b class="num">${esc(a[1])}</b></div>`).join('');
-  } else $('stats').innerHTML = '';
-}
-
-function survol(e) {
-  if (!courant || !courant.pts.length) return;
-  const box = $('chart').getBoundingClientRect(), px = e.clientX - box.left;
-  const t = courant.debut + (px - 52) / (courant.W - 66) * (courant.fin - courant.debut);
-  let best = courant.pts[0];
-  for (const p of courant.pts) if (Math.abs(p.t - t) < Math.abs(best.t - t)) best = p;
-  const cx = courant.x(best.t), cy = courant.y(best.v), m = METS[metric];
-  $('curseur').style.display = '';
-  $('cl').setAttribute('x1', cx); $('cl').setAttribute('x2', cx);
-  $('cc').setAttribute('cx', cx); $('cc').setAttribute('cy', cy);
-  const tip = $('tip');
-  tip.style.display = 'block';
-  tip.textContent = `${fmt(best.v, m)} ${m.unite} · ${heure(new Date(best.t))}`;
-  tip.style.left = Math.max(80, Math.min(courant.W - 80, cx)) + 'px';
-  tip.style.top = cy + 'px';
-}
-function quitter() { $('tip').style.display = 'none'; const c = $('curseur'); if (c) c.style.display = 'none'; }
-
-$('btnCompte').addEventListener('click', () => {
-  if (session) { $('reglages').scrollIntoView(); return; }
-  $('connexion').hidden = false; $('email').focus();
-});
+// ---------- les boutons ----------
+$('galerie').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (lecture) { clearInterval(lecture); lecture = null; } montrerPhoto(+b.dataset.i); $('btnLecture').textContent = T().play; });
+$('btnLecture').addEventListener('click', basculerLecture);
+$('btnAnecdote').addEventListener('click', () => { faitIndex++; $('anecdote').textContent = T().faits[faitIndex % T().faits.length]; });
+$('btnCompte').addEventListener('click', () => { if (session) { $('reglages').scrollIntoView(); return; } $('connexion').hidden = false; $('email').focus(); });
 $('btnAnnuler').addEventListener('click', () => { $('connexion').hidden = true; });
 $('formConnexion').addEventListener('submit', async e => {
-  e.preventDefault();
-  message('msgConnexion', '…', true);
+  e.preventDefault(); message('msgConnexion', '…', true);
   const s = await authentifier({email: $('email').value.trim(), password: $('mdp').value}, 'password').catch(() => null);
   $('mdp').value = '';
   if (!s) { message('msgConnexion', T().loginBad, false); return; }
-  $('connexion').hidden = true; message('msgConnexion', '', true);
-  garderSession(s);
-  $('reglages').scrollIntoView();
+  $('connexion').hidden = true; message('msgConnexion', '', true); garderSession(s); $('reglages').scrollIntoView();
 });
 $('btnDeco').addEventListener('click', () => garderSession(null));
 $('modes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choisirMode(b.dataset.mode); });
@@ -748,47 +832,29 @@ $('chart').addEventListener('pointerleave', quitter);
 const ro = new ResizeObserver(() => dessiner());
 ro.observe($('chart'));
 
-// Illustration : plants, racines, bulles
-(function () {
-  let p = '', r = '', b = '';
-  [140, 220, 300, 380].forEach((cx, i) => {
-    p += `<line x1="${cx}" y1="200" x2="${cx}" y2="${140 + i % 2 * 12}" stroke="#2E6B3E" stroke-width="4"/>`;
-    [[-26, 150, -30], [26, 150, 30], [-18, 124, -20], [18, 124, 20], [0, 108, 0]].forEach(([dx, yy, rot]) => {
-      p += `<ellipse cx="${cx + dx}" cy="${yy + i % 2 * 12}" rx="20" ry="11" transform="rotate(${rot} ${cx + dx} ${yy + i % 2 * 12})" fill="${dx ? '#3F8F52' : '#5BAE6A'}"/>`;
-    });
-    p += `<rect x="${cx - 14}" y="194" width="28" height="20" rx="3" fill="#1F4D2C"/>`;
-    for (let k = -2; k <= 2; k++) r += `<path d="M${cx + k * 4} 214 q ${k * 6} 40 ${k * 3} ${70 + Math.abs(k) * 10}"/>`;
-  });
-  for (let k = 0; k < 14; k++) b += `<circle cx="${110 + (k * 53) % 290}" cy="${240 + (k * 37) % 120}" r="${2 + k % 4}"/>`;
-  $('plants').innerHTML = p; $('racines').innerHTML = r; $('bulles').innerHTML = b;
-})();
-
+// ---------- démarrage ----------
 async function demarrer() {
-  textes(); etat(); boutons();
-  try {
-    donnees = await charger(30);
-  } catch (err) {
-    demo = true;
-    erreur = err && err.message ? err.message : String(err);
-    donnees = exemple();
-    $('demo').style.display = 'block';
-  }
+  textes(); etat(); boutons(); jauges();
+  try { donnees = await charger(30); }
+  catch (err) { demo = true; erreur = err && err.message ? err.message : String(err); donnees = exemple(); $('demo').hidden = false; }
   donnees.chargees = true;
-  textes(); etat(); cartes(); boutons(); dessiner();
+  textes(); etat(); jauges(); dessiner(); cocher(1);
+  try { reg = demo ? {mode: 'manuel', debut: 420, fin: 1380, transition: 30, blanc: 100, rouge: 100, manuel_blanc: 60, manuel_rouge: 30} : await chargerReglages(); } catch (e) { reg = null; }
+  lampeScene(); majCompte(); cocher(4);
   try { evenements = demo ? evenementsExemple() : await chargerEvenements(); } catch (e) { evenements = null; }
-  journal();
+  journal(); cocher(3);
   try { photo = demo ? null : await chargerPhoto(); } catch (e) { photo = null; }
-  afficherPhoto();
-  try { reg = demo ? null : await chargerReglages(); } catch (e) { reg = null; }
-  cartes(); majCompte();
+  afficherPhoto(); cocher(2);
 }
 demarrer();
-// Rafraîchit les valeurs toutes les minutes
+// la lampe : réglages relus toutes les 10 s, pour réagir vite quand on la change
+setInterval(async () => { if (demo) { lampeScene(); return; } try { reg = await chargerReglages(); lampeScene(); } catch (e) {} }, 10000);
+// le reste : toutes les minutes
 setInterval(async () => {
   if (demo) return;
-  try { donnees = await charger(30); donnees.chargees = true; etat(); cartes(); dessiner(); } catch (e) {}
+  try { donnees = await charger(30); donnees.chargees = true; etat(); jauges(); dessiner(); } catch (e) {}
   try { evenements = await chargerEvenements(); journal(); } catch (e) {}
-  try { photo = await chargerPhoto(); afficherPhoto(); } catch (e) {}
+  try { if (!lecture) { photo = await chargerPhoto(); afficherPhoto(); } } catch (e) {}
 }, 60000);
 }
 </script>
