@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mini Ferme Connectée</title>
 <meta name="claude:search" content="Carnet de bord en ligne d'une mini ferme hydroponique : du basilic dans un ancien aquarium, piloté par un ESP32. On y suit en direct la température de l'eau et de l'air, l'humidité, la lumière et la lampe, avec des jauges, des courbes, les photos et un journal. Style cahier d'écolier à grands carreaux, écriture à la main et aquarelle.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23F7F8F3'/><path d='M32 58V30' stroke='%232F6B2A' stroke-width='4' stroke-linecap='round'/><path d='M32 33C32 18 21 11 9 11c0 15 10 22 23 22Z' fill='%237DBB63' stroke='%232F6B2A' stroke-width='3'/><path d='M32 38c0-12 9-18 22-18 0 12-9 18-22 18Z' fill='%239BD07F' stroke='%232F6B2A' stroke-width='3'/></svg>">
 <meta name="description" content="Le carnet de bord en direct d'une mini ferme hydroponique : mesures, lampe, photos et histoire du projet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Nunito:wght@400;600;700&display=swap">
@@ -35,7 +36,7 @@ html{scroll-behavior:smooth;scroll-padding-top:20px}
 </svg>
 
 <style>
-header{padding:18px 0 6px}
+header{padding-block:18px 6px}
 nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
 .logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:Kalam,cursive;font-weight:700;font-size:24px;color:var(--encre)}
 .liens{display:flex;flex-wrap:wrap;gap:2px 18px;font-family:Kalam,cursive;font-size:19px}
@@ -70,7 +71,7 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
 </header>
 
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center;padding:26px 0 34px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center;padding-block:26px 34px}
 .hero h1{font-size:clamp(40px,6vw,64px);transform:rotate(-1.2deg);transform-origin:left}
 .hero .intro{font-size:19px;max-width:30em;margin:18px 0 20px}
 .surligne{background:linear-gradient(transparent 55%,var(--fluo) 55% 92%,transparent 92%);padding:0 3px}
@@ -84,7 +85,7 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
 .demo{margin-top:14px;padding:8px 12px;background:var(--fluo);color:var(--graphite);font-size:14px;transform:rotate(-.6deg);display:inline-block}
 .scene{position:relative}
 .scene svg{width:100%;height:auto;display:block}
-.bulle-lampe{position:absolute;right:2%;top:-2%;padding:10px 16px 10px;transform:rotate(2deg);font-family:Kalam,cursive;font-size:18px;line-height:1.2;color:var(--encre);max-width:58%}
+.bulle-lampe{position:absolute;left:-2%;top:-4%;padding:10px 16px 10px;transform:rotate(2deg);font-family:Kalam,cursive;font-size:18px;line-height:1.2;color:var(--encre);max-width:44%}
 .bulle-lampe b{font-size:34px;display:block}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.bulle-lampe{position:static;display:inline-block;margin-top:-6px;max-width:none}}
 </style>
@@ -100,12 +101,12 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
     <div class="demo" id="demo" hidden></div>
   </div>
   <div class="scene">
-    <svg viewBox="0 0 560 430" role="img" aria-label="Dessin de la ferme : un aquarium avec quatre plants de basilic, une lampe au-dessus et les capteurs">
+    <svg viewBox="0 0 560 440" role="img" aria-label="Dessin de la ferme : un aquarium avec quatre plants de basilic, une lampe au-dessus et les capteurs">
       <defs>
         <linearGradient id="gEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9CCBEB" stop-opacity=".55"/><stop offset="1" stop-color="#2F78B5" stop-opacity=".75"/></linearGradient>
         <radialGradient id="gHalo" cx=".5" cy="0" r="1"><stop offset="0" id="haloC1" stop-color="#FFF1C9" stop-opacity=".95"/><stop offset=".7" id="haloC2" stop-color="#FFF1C9" stop-opacity=".25"/><stop offset="1" stop-color="#FFF1C9" stop-opacity="0"/></radialGradient>
       </defs>
-      <rect id="nuit" x="0" y="0" width="560" height="430" rx="18" fill="#1B2650" opacity="0" style="transition:opacity 1.2s"/>
+      <rect id="nuit" x="0" y="0" width="560" height="440" rx="18" fill="#1B2650" opacity="0" style="transition:opacity 1.2s"/>
       <g id="etoiles" opacity="0" style="transition:opacity 1.2s" fill="#FFF6C8"><circle cx="60" cy="40" r="2"/><circle cx="110" cy="80" r="1.5"/><circle cx="470" cy="60" r="2"/><circle cx="520" cy="120" r="1.5"/><circle cx="40" cy="150" r="1.5"/><path d="M500 30a22 22 0 1 0 22 30 18 18 0 1 1-22-30Z"/></g>
       <polygon id="cone" points="150,50 410,50 500,232 60,232" fill="url(#gHalo)" opacity=".8" style="transition:opacity .8s" filter="url(#aquarelle)"/>
       <g filter="url(#crayon)">
@@ -123,7 +124,7 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
       <g filter="url(#crayon)" font-family="Kalam, cursive" font-size="17" fill="#1F3A8F">
         <line x1="448" y1="196" x2="448" y2="362" stroke="#2B2D2F" stroke-width="3"/>
         <rect x="442" y="350" width="12" height="30" rx="5" fill="#C4CBCF" stroke="#2B2D2F" stroke-width="2"/>
-        <text x="470" y="408" data-t="lProbe">sonde de l'eau</text>
+        <text x="470" y="434" text-anchor="end" data-t="lProbe">sonde de l'eau</text>
         <rect x="16" y="142" width="38" height="52" rx="6" fill="#F2F3EE" stroke="#2B2D2F" stroke-width="2"/>
         <g stroke="#2B2D2F" stroke-width="1.6"><line x1="23" y1="153" x2="47" y2="153"/><line x1="23" y1="162" x2="47" y2="162"/><line x1="23" y1="171" x2="47" y2="171"/><line x1="23" y1="180" x2="47" y2="180"/></g>
         <text x="8" y="216" data-t="lAir">air et humidité</text>
@@ -163,7 +164,7 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
 .polaroid{background:var(--carte);padding:14px 14px 10px;box-shadow:4px 6px 0 var(--ombre);transform:rotate(-1.3deg)}
 .polaroid img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:light-dark(#E7EAE0,#2A3245)}
 .polaroid .legende{font-family:Kalam,cursive;font-size:19px;color:var(--encre);margin-top:8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.vide{aspect-ratio:4/3;display:grid;place-items:center;text-align:center;font-family:Kalam,cursive;font-size:22px;color:var(--doux);padding:20px;background:light-dark(#EEF0E8,#262E40)}
+.vide{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;font-family:Kalam,cursive;font-size:22px;color:var(--doux);padding:20px;background:light-dark(#EEF0E8,#262E40)}
 .galerie{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 2px 6px}
 .galerie button{flex:0 0 82px;scroll-snap-align:start;border:0;padding:4px 4px 2px;background:var(--carte);box-shadow:2px 3px 0 var(--ombre)}
 .galerie button[aria-current=true]{outline:3px solid var(--basilic)}
